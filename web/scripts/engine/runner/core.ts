@@ -46,11 +46,21 @@ export function executeSuite(code: string, tests: string): Promise<RunResult> {
   }
 
   const fakeConsole: BrowserConsole = {
-    log: function (...args: unknown[]) { push('log', args); },
-    info: function (...args: unknown[]) { push('log', args); },
-    debug: function (...args: unknown[]) { push('log', args); },
-    warn: function (...args: unknown[]) { push('warn', args); },
-    error: function (...args: unknown[]) { push('error', args); },
+    log: function (...args: unknown[]) {
+      push('log', args);
+    },
+    info: function (...args: unknown[]) {
+      push('log', args);
+    },
+    debug: function (...args: unknown[]) {
+      push('log', args);
+    },
+    warn: function (...args: unknown[]) {
+      push('warn', args);
+    },
+    error: function (...args: unknown[]) {
+      push('error', args);
+    },
   };
 
   function deepEqual(a: unknown, b: unknown): boolean {
@@ -89,35 +99,56 @@ export function executeSuite(code: string, tests: string): Promise<RunResult> {
   }) as AssertFn;
   assert.equal = function (actual: unknown, expected: unknown, message?: string): void {
     if (!deepEqual(actual, expected)) {
-      throw AssertionError((message || '断言失败') + '｜期望 ' + fmt(expected) + '，实际 ' + fmt(actual));
+      throw AssertionError(
+        (message || '断言失败') + '｜期望 ' + fmt(expected) + '，实际 ' + fmt(actual),
+      );
     }
   };
   assert.deepEqual = assert.equal;
   assert.deepStrictEqual = assert.equal;
   assert.strictEqual = function (actual: unknown, expected: unknown, message?: string): void {
     if (actual !== expected) {
-      throw AssertionError((message || '断言失败') + '｜期望 ' + fmt(expected) + '，实际 ' + fmt(actual));
+      throw AssertionError(
+        (message || '断言失败') + '｜期望 ' + fmt(expected) + '，实际 ' + fmt(actual),
+      );
     }
   };
   assert.throws = function (fn: () => unknown, matcher?: unknown, message?: string): void {
     try {
       fn();
     } catch (err) {
-      if (matcher instanceof RegExp && !matcher.test(String((err as Error | null)?.message || err))) {
-        throw AssertionError((message || '断言失败') + '｜异常消息不匹配：' + fmt((err as Error | null)?.message || err));
+      if (
+        matcher instanceof RegExp &&
+        !matcher.test(String((err as Error | null)?.message || err))
+      ) {
+        throw AssertionError(
+          (message || '断言失败') +
+            '｜异常消息不匹配：' +
+            fmt((err as Error | null)?.message || err),
+        );
       }
       return;
     }
     throw AssertionError(message || '期望函数抛出异常');
   };
   assert.rejects = function (promise: unknown, matcher?: unknown, message?: string): Promise<void> {
-    return Promise.resolve(promise).then(function () {
-      throw AssertionError(message || '期望 Promise 拒绝');
-    }, function (err: unknown) {
-      if (matcher instanceof RegExp && !matcher.test(String((err as Error | null)?.message || err))) {
-        throw AssertionError((message || '断言失败') + '｜异常消息不匹配：' + fmt((err as Error | null)?.message || err));
-      }
-    });
+    return Promise.resolve(promise).then(
+      function () {
+        throw AssertionError(message || '期望 Promise 拒绝');
+      },
+      function (err: unknown) {
+        if (
+          matcher instanceof RegExp &&
+          !matcher.test(String((err as Error | null)?.message || err))
+        ) {
+          throw AssertionError(
+            (message || '断言失败') +
+              '｜异常消息不匹配：' +
+              fmt((err as Error | null)?.message || err),
+          );
+        }
+      },
+    );
   };
   assert.ok = assert;
 
@@ -129,10 +160,18 @@ export function executeSuite(code: string, tests: string): Promise<RunResult> {
     try {
       const outcome = fn();
       if (outcome && typeof (outcome as PromiseLike<unknown>).then === 'function') {
-        pending.push(Promise.resolve((outcome as PromiseLike<unknown>).then(
-          function () { record(true); },
-          function (err: unknown) { record(false, (err as Error | null)?.message || String(err)); },
-        )));
+        pending.push(
+          Promise.resolve(
+            (outcome as PromiseLike<unknown>).then(
+              function () {
+                record(true);
+              },
+              function (err: unknown) {
+                record(false, (err as Error | null)?.message || String(err));
+              },
+            ),
+          ),
+        );
       } else {
         record(true);
       }
@@ -145,10 +184,18 @@ export function executeSuite(code: string, tests: string): Promise<RunResult> {
     if (pending.length) {
       const current = pending;
       pending = [];
-      Promise.all(current).then(function () { finish(resolve); });
+      Promise.all(current).then(function () {
+        finish(resolve);
+      });
       return;
     }
-    resolve({ ok: results.every(function (r) { return r.ok; }), results, logs });
+    resolve({
+      ok: results.every(function (r) {
+        return r.ok;
+      }),
+      results,
+      logs,
+    });
   }
 
   return new Promise((resolve) => {
@@ -163,7 +210,11 @@ export function executeSuite(code: string, tests: string): Promise<RunResult> {
       if (testCount === 0) results.push({ name: '代码执行', ok: true });
       finish(resolve);
     } catch (err) {
-      results.push({ name: '代码执行', ok: false, error: (err as Error | null)?.message || String(err) });
+      results.push({
+        name: '代码执行',
+        ok: false,
+        error: (err as Error | null)?.message || String(err),
+      });
       resolve({ ok: false, results, logs });
     }
   });

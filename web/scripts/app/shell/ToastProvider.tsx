@@ -26,9 +26,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     timers.current.push(leave, remove);
   }, []);
 
-  useEffect(() => () => {
-    timers.current.forEach((timer) => window.clearTimeout(timer));
-  }, []);
+  useEffect(
+    () => () => {
+      timers.current.forEach((timer) => window.clearTimeout(timer));
+    },
+    [],
+  );
 
   return (
     <ToastContext.Provider value={notify}>

@@ -1,26 +1,22 @@
 import { z } from 'zod';
 
 export const DOMAIN_IDS = [
-  'workflow',
-  'cs-web',
-  'algorithms',
-  'backend-data',
-  'fullstack',
-  'quality-security',
-  'production',
+  'backend-basics',
+  'dsa-foundations',
+  'dsa-algorithms',
+  'data-sql',
+  'api-reliability',
+  'fullstack-ops',
+  'system-architecture',
   'ai-coding',
-  'llm-agent',
-  'design-collab',
+  'llm-engineering',
 ] as const;
 export type DomainId = (typeof DOMAIN_IDS)[number];
-
-export const TIERS = ['core', 'elective', 'reference'] as const;
-export type Tier = (typeof TIERS)[number];
 
 const Slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, '只能使用小写字母、数字和连字符');
 export const ConceptIdSchema = z
   .string()
-  .regex(/^[a-z]+(?:-[a-z]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/, '概念 ID 形如 algo.sliding-window');
+  .regex(/^[a-z]+(?:-[a-z]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/, '概念 ID 形如 basics.what-is-backend');
 const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '日期格式为 YYYY-MM-DD');
 const Text = z.string().trim().min(1);
 
@@ -56,9 +52,17 @@ export const LessonSummarySchema = z.strictObject({
   concept: ConceptIdSchema,
   title: Text,
   lede: Text,
-  minutes: z.number().int().min(5).max(30),
-  tier: z.enum(TIERS),
-  status: z.enum(['ready', 'planned']),
+  minutes: z.number().int().min(8).max(25),
+  focus: z.enum([
+    '入门破冰',
+    '数据结构',
+    '算法推演',
+    '机制模拟',
+    'SQL 沙箱',
+    '排障审查',
+    '架构设计',
+    'AI 护栏',
+  ]),
 });
 
 const CODE_LANGS = ['js', 'ts', 'py', 'sql', 'http', 'bash', 'json', 'text'] as const;
@@ -95,6 +99,20 @@ export const BlockSchema = z.discriminatedUnion('type', [
 
 export const OptionSchema = z.strictObject({ id: Slug, label: Text, feedback: Text });
 
+export const SIMULATOR_KINDS = [
+  'http-anatomy',
+  'http-cors',
+  'dsa-visualizer',
+  'query-plan',
+  'redis-cache',
+  'tx-concurrency',
+  'event-loop',
+  'ui-state-machine',
+  'arch-scale',
+  'rag-pipeline',
+] as const;
+export type SimulatorKind = (typeof SIMULATOR_KINDS)[number];
+
 const activityBase = { id: Slug, title: Text };
 
 export const PredictActivitySchema = z.strictObject({
@@ -102,7 +120,7 @@ export const PredictActivitySchema = z.strictObject({
   kind: z.literal('predict'),
   prompt: Text,
   code: Text.optional(),
-  options: z.array(OptionSchema).min(2).max(5),
+  options: z.array(OptionSchema).min(2).max(4),
   answer: Slug,
 });
 
@@ -112,62 +130,58 @@ export const ExplainActivitySchema = z.strictObject({
   blocks: z.array(BlockSchema).min(1),
 });
 
-export const TraceActivitySchema = z.strictObject({
+export const SimulatorActivitySchema = z.strictObject({
   ...activityBase,
-  kind: z.literal('trace'),
+  kind: z.literal('simulator'),
+  simulator: z.enum(SIMULATOR_KINDS),
   prompt: Text,
-  frame: z.array(z.union([z.string(), z.number()])).min(1).max(16).optional(),
-  steps: z
+  explorationGoal: Text,
+});
+
+export const IncidentActivitySchema = z.strictObject({
+  ...activityBase,
+  kind: z.literal('incident'),
+  prompt: Text,
+  service: Text,
+  metrics: z
     .array(
       z.strictObject({
-        title: Text,
-        body: Text,
-        code: Text.optional(),
-        highlight: z.tuple([z.number().int().min(0), z.number().int().min(0)]).optional(),
+        label: Text,
+        value: Text,
+        tone: z.enum(['ok', 'warn', 'error']).optional(),
       }),
     )
     .min(2)
+    .max(6),
+  logs: z
+    .array(
+      z.strictObject({
+        time: Text,
+        level: z.enum(['INFO', 'WARN', 'ERROR']),
+        message: Text,
+      }),
+    )
+    .min(3)
     .max(10),
-});
-
-export const ChoiceActivitySchema = z.strictObject({
-  ...activityBase,
-  kind: z.literal('choice'),
-  mode: z.enum(['practice', 'debug', 'classify']),
-  prompt: Text,
-  code: Text.optional(),
-  options: z.array(OptionSchema).min(2).max(5),
+  options: z.array(OptionSchema).min(2).max(4),
   answer: Slug,
 });
 
-export const CasesActivitySchema = z.strictObject({
-  ...activityBase,
-  kind: z.literal('cases'),
-  prompt: Text,
-  labels: z.array(z.strictObject({ id: Slug, label: Text })).min(2).max(5),
-  cases: z
-    .array(
-      z.strictObject({
-        id: Slug,
-        title: Text,
-        lines: z.array(Text).min(1).max(5),
-        answer: Slug,
-        feedback: Text,
-        hint: Text,
-      }),
-    )
-    .min(2)
-    .max(5),
+export const DiffHunkSchema = z.strictObject({
+  id: Slug,
+  file: Text,
+  header: Text,
+  lines: z.array(z.strictObject({ op: z.enum(['ctx', 'add', 'del']), text: z.string() })).min(2),
+  feedback: Text,
 });
 
-export const SelectActivitySchema = z.strictObject({
+export const DiffActivitySchema = z.strictObject({
   ...activityBase,
-  kind: z.literal('select'),
+  kind: z.literal('diff'),
   prompt: Text,
-  options: z
-    .array(z.strictObject({ id: Slug, label: Text, required: z.boolean(), why: Text }))
-    .min(3)
-    .max(8),
+  prTitle: Text,
+  hunks: z.array(DiffHunkSchema).min(2).max(4),
+  buggyHunk: Slug,
 });
 
 export const CodeActivitySchema = z.strictObject({
@@ -177,6 +191,36 @@ export const CodeActivitySchema = z.strictObject({
   prompt: Text,
   starter: Text,
   tests: Text,
+  hints: z.array(Text).min(1).max(4),
+  solution: Text,
+  python: z
+    .strictObject({
+      starter: Text,
+      tests: Text,
+      solution: Text,
+    })
+    .optional(),
+});
+
+const SqlValueSchema = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+const SqlRowSchema = z.record(z.string(), SqlValueSchema);
+
+export const SqlActivitySchema = z.strictObject({
+  ...activityBase,
+  kind: z.literal('sql'),
+  prompt: Text,
+  schemaSummary: z.array(z.strictObject({ table: Text, columns: z.array(Text).min(1) })).min(1),
+  starter: Text,
+  checks: z
+    .array(
+      z.strictObject({
+        name: Text,
+        seed: z.record(z.string(), z.array(SqlRowSchema)),
+        expectedRows: z.array(SqlRowSchema),
+        ordered: z.boolean().optional(),
+      }),
+    )
+    .min(1),
   hints: z.array(Text).min(1).max(4),
   solution: Text,
 });
@@ -194,18 +238,18 @@ export const TransferActivitySchema = z.strictObject({
   scenario: Text,
   prompt: Text,
   code: Text.optional(),
-  options: z.array(OptionSchema).min(2).max(5),
+  options: z.array(OptionSchema).min(2).max(4),
   answer: Slug,
 });
 
 export const ActivitySchema = z.discriminatedUnion('kind', [
   PredictActivitySchema,
   ExplainActivitySchema,
-  TraceActivitySchema,
-  ChoiceActivitySchema,
-  CasesActivitySchema,
-  SelectActivitySchema,
+  SimulatorActivitySchema,
+  IncidentActivitySchema,
+  DiffActivitySchema,
   CodeActivitySchema,
+  SqlActivitySchema,
   RecallActivitySchema,
   TransferActivitySchema,
 ]);
@@ -214,15 +258,18 @@ export const ReviewQuestionSchema = z.strictObject({
   id: Slug,
   prompt: Text,
   code: Text.optional(),
-  options: z.array(OptionSchema).min(2).max(5),
+  options: z.array(OptionSchema).min(2).max(4),
   answer: Slug,
 });
 
 export const LessonBodySchema = z.strictObject({
   id: Slug,
   scenario: Text,
-  objectives: z.array(z.strictObject({ text: Text, evidence: Text })).min(1).max(4),
-  activities: z.array(ActivitySchema).min(5).max(14),
+  objectives: z
+    .array(z.strictObject({ text: Text, evidence: Text }))
+    .min(1)
+    .max(3),
+  activities: z.array(ActivitySchema).min(5).max(12),
   review: z.strictObject({
     prompt: Text,
     checklist: z.array(Text).min(2).max(6),
@@ -259,11 +306,11 @@ export type Activity = z.infer<typeof ActivitySchema>;
 export type ActivityKind = Activity['kind'];
 export type PredictActivity = z.infer<typeof PredictActivitySchema>;
 export type ExplainActivity = z.infer<typeof ExplainActivitySchema>;
-export type TraceActivity = z.infer<typeof TraceActivitySchema>;
-export type ChoiceActivity = z.infer<typeof ChoiceActivitySchema>;
-export type CasesActivity = z.infer<typeof CasesActivitySchema>;
-export type SelectActivity = z.infer<typeof SelectActivitySchema>;
+export type SimulatorActivity = z.infer<typeof SimulatorActivitySchema>;
+export type IncidentActivity = z.infer<typeof IncidentActivitySchema>;
+export type DiffActivity = z.infer<typeof DiffActivitySchema>;
 export type CodeActivity = z.infer<typeof CodeActivitySchema>;
+export type SqlActivity = z.infer<typeof SqlActivitySchema>;
 export type RecallActivity = z.infer<typeof RecallActivitySchema>;
 export type TransferActivity = z.infer<typeof TransferActivitySchema>;
 export type ReviewQuestion = z.infer<typeof ReviewQuestionSchema>;
@@ -271,4 +318,9 @@ export type LessonBody = z.infer<typeof LessonBodySchema>;
 export type Milestone = z.infer<typeof MilestoneSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
 
-export const PRACTICE_KINDS: ReadonlySet<ActivityKind> = new Set(['choice', 'cases', 'select', 'code']);
+export const PRACTICE_KINDS: ReadonlySet<ActivityKind> = new Set([
+  'incident',
+  'diff',
+  'code',
+  'sql',
+]);

@@ -14,7 +14,13 @@ export type SkillProgress = {
   transferCount: number;
 };
 
-export const REVIEW_INTERVALS_MS = [0, 24 * 60 * 60 * 1000, 3 * 24 * 60 * 60 * 1000, 7 * 24 * 60 * 60 * 1000, 14 * 24 * 60 * 60 * 1000] as const;
+export const REVIEW_INTERVALS_MS = [
+  0,
+  24 * 60 * 60 * 1000,
+  3 * 24 * 60 * 60 * 1000,
+  7 * 24 * 60 * 60 * 1000,
+  14 * 24 * 60 * 60 * 1000,
+] as const;
 export const RETRY_INTERVALS_MS = [10 * 60 * 1000, 60 * 60 * 1000] as const;
 
 function isRecallQuality(value: number): value is RecallQuality {
@@ -69,7 +75,10 @@ export function applyReview(
   if (previous.lastReviewedAt !== null && now < previous.lastReviewedAt) {
     throw new Error('复习时间不能早于上次复习');
   }
-  if (confidence !== undefined && (!Number.isInteger(confidence) || confidence < 1 || confidence > 5)) {
+  if (
+    confidence !== undefined &&
+    (!Number.isInteger(confidence) || confidence < 1 || confidence > 5)
+  ) {
     throw new Error('信心必须是 1 到 5');
   }
 

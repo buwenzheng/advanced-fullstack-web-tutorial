@@ -24,7 +24,11 @@ function BlockView({ block }: { block: Block }) {
           <InlineText text={item} />
         </li>
       ));
-      return block.ordered ? <ol className="learn-list">{items}</ol> : <ul className="learn-list">{items}</ul>;
+      return block.ordered ? (
+        <ol className="learn-list">{items}</ol>
+      ) : (
+        <ul className="learn-list">{items}</ul>
+      );
     }
     case 'compare':
       return (

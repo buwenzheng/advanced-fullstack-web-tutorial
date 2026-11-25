@@ -15,9 +15,9 @@ test.describe('键盘路径门禁', () => {
   test('路由切换后 #main 获焦且滚动复位', async ({ page }) => {
     await page.goto(entryUrl('#/'));
     await page.evaluate(() => window.scrollTo(0, 600));
-    await page.locator('.stage-node[data-domain="algorithms"] .stage-node__head').click();
-    await page.locator('.lesson-link[data-lesson="algo-sliding-window"]').click();
-    await expect(page).toHaveURL(/#\/learn\/algo-sliding-window$/);
+    await page.locator('.stage-node[data-domain="fullstack-ops"] .stage-node__head').click();
+    await page.locator('.lesson-link[data-lesson="event-loop-node"]').click();
+    await expect(page).toHaveURL(/#\/learn\/event-loop-node$/);
     await expect(page.locator('#main')).toBeFocused();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
@@ -26,13 +26,13 @@ test.describe('键盘路径门禁', () => {
     await page.goto(entryUrl('#/'));
     const search = page.locator('#search-input');
     await search.focus();
-    await page.keyboard.type('滑动窗口');
+    await page.keyboard.type('事件循环');
     await expect(page.locator('.search-hit').first()).toBeVisible();
     await expect(search).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('.search-hit.is-active')).toHaveCount(1);
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/#\/learn\/algo-sliding-window$/);
+    await expect(page).toHaveURL(/#\/learn\/event-loop-node$/);
     await expect(search).toHaveValue('');
   });
 
@@ -50,8 +50,8 @@ test.describe('键盘路径门禁', () => {
 
   test('侧栏能力域可用 Enter 折叠展开', async ({ page }) => {
     await page.goto(entryUrl('#/'));
-    const head = page.locator('.stage-node[data-domain="algorithms"] .stage-node__head');
-    const lessons = page.locator('.stage-node[data-domain="algorithms"] .stage-node__lessons');
+    const head = page.locator('.stage-node[data-domain="backend-basics"] .stage-node__head');
+    const lessons = page.locator('.stage-node[data-domain="backend-basics"] .stage-node__lessons');
     await head.focus();
     await page.keyboard.press('Enter');
     await expect(head).toHaveAttribute('aria-expanded', 'true');
@@ -62,7 +62,7 @@ test.describe('键盘路径门禁', () => {
   });
 
   test('课时选项可只用键盘作答，步骤切换后焦点移到新标题', async ({ page }) => {
-    await page.goto(entryUrl('#/learn/llm-rag-evaluation'));
+    await page.goto(entryUrl('#/learn/event-loop-node'));
     const first = page.getByRole('radio').first();
     await first.focus();
     await page.keyboard.press('Space');
@@ -73,7 +73,9 @@ test.describe('键盘路径门禁', () => {
     await page.getByRole('button', { name: '提交预测' }).focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#learn-panel-title')).toBeFocused();
-    await expect(page.locator('#learn-panel-title')).toHaveText('证据链模型');
+    await expect(page.locator('#learn-panel-title')).toHaveText(
+      '单柜台咖啡师：别让一个人点 100 杯手冲堵死队伍',
+    );
   });
 });
 

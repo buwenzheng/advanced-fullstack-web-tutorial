@@ -13,18 +13,22 @@ interface Rules {
 }
 
 const JS_RULES: Rules = {
-  literals: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)/g,
-  keywords: /\b(const|let|var|function|return|if|else|for|while|async|await|class|new|try|catch|throw|typeof|of|in|import|export|default|null|true|false|undefined)\b/g,
+  literals:
+    /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)/g,
+  keywords:
+    /\b(const|let|var|function|return|if|else|for|while|async|await|class|new|try|catch|throw|typeof|of|in|import|export|default|null|true|false|undefined)\b/g,
 };
 
 const SQL_RULES: Rules = {
   literals: /(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:''|[^'])*')/g,
-  keywords: /\b(SELECT|FROM|WHERE|ORDER|BY|ASC|DESC|LIMIT|OFFSET|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DROP|AND|OR|NOT|IS|NULL|PRIMARY|KEY|AS|DISTINCT|COUNT|TRUE|FALSE|JOIN|ON|GROUP|HAVING)\b/g,
+  keywords:
+    /\b(SELECT|FROM|WHERE|ORDER|BY|ASC|DESC|LIMIT|OFFSET|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DROP|AND|OR|NOT|IS|NULL|PRIMARY|KEY|AS|DISTINCT|COUNT|TRUE|FALSE|JOIN|ON|GROUP|HAVING)\b/g,
 };
 
 const PY_RULES: Rules = {
   literals: /(#[^\n]*)|('''[\s\S]*?'''|"""[\s\S]*?"""|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")/g,
-  keywords: /\b(and|as|assert|async|await|break|class|continue|def|del|elif|else|except|False|finally|for|from|global|if|import|in|is|lambda|match|case|None|nonlocal|not|or|pass|raise|return|True|try|while|with|yield)\b/g,
+  keywords:
+    /\b(and|as|assert|async|await|break|class|continue|def|del|elif|else|except|False|finally|for|from|global|if|import|in|is|lambda|match|case|None|nonlocal|not|or|pass|raise|return|True|try|while|with|yield)\b/g,
 };
 
 /* 注释与字符串先换成 @@PH0@@ 占位符再着色，避免关键字/数字钻进它们内部。

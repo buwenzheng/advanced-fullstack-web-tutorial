@@ -1,12 +1,17 @@
 import type { Domain, LessonBody, LessonSummary } from '../course/schema.js';
 import type { ActivityAttempt, LearningState } from './learning-store.js';
-import { parseCaseResponse } from './lesson-progress.js';
 
 const DELAY_MS = 20 * 60 * 60 * 1000;
 const DAY = 24 * 60 * 60 * 1000;
-const JUDGED_KINDS = new Set(['choice', 'cases', 'select', 'code', 'transfer']);
+const JUDGED_KINDS = new Set(['incident', 'diff', 'code', 'sql', 'transfer']);
 
 export type Ratio = { success: number; total: number };
+
+export type CalibrationStats = {
+  predictedTotal: number;
+  highConfidenceWrong: number;
+  lowConfidenceRight: number;
+};
 
 export type SkillReport = {
   lesson: LessonSummary;
@@ -30,14 +35,14 @@ export type CourseReport = {
   };
   firstTry: Ratio;
   delayedRecall: Ratio;
+  calibration: CalibrationStats;
   qualityCounts: [number, number, number, number, number];
   skills: SkillReport[];
-  domains: { domain: Domain; ready: number; completed: number }[];
+  domains: { domain: Domain; total: number; completed: number }[];
 };
 
 function firstAttemptKey(attempt: ActivityAttempt): string {
-  const parsed = attempt.kind === 'cases' ? parseCaseResponse(attempt.response) : null;
-  return `${attempt.lessonId}/${attempt.activityId}/${parsed?.caseId ?? ''}`;
+  return `${attempt.lessonId}/${attempt.activityId}`;
 }
 
 function firstTryRatio(attempts: ActivityAttempt[]): Ratio {
@@ -52,6 +57,26 @@ function firstTryRatio(attempts: ActivityAttempt[]): Ratio {
     if (attempt.outcome === 'correct') ratio.success += 1;
   }
   return ratio;
+}
+
+function computeCalibration(attempts: ActivityAttempt[]): CalibrationStats {
+  const seen = new Set<string>();
+  const stats: CalibrationStats = {
+    predictedTotal: 0,
+    highConfidenceWrong: 0,
+    lowConfidenceRight: 0,
+  };
+  for (const attempt of attempts) {
+    if (attempt.kind !== 'predict') continue;
+    const key = firstAttemptKey(attempt);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    stats.predictedTotal += 1;
+    const conf = attempt.confidence ?? 3;
+    if (conf >= 4 && attempt.outcome !== 'correct') stats.highConfidenceWrong += 1;
+    if (conf <= 2 && attempt.outcome === 'correct') stats.lowConfidenceRight += 1;
+  }
+  return stats;
 }
 
 function add(a: Ratio, b: Ratio): Ratio {
@@ -90,7 +115,9 @@ export function buildReport(
       },
       lapses: skill?.lapses ?? 0,
       transfers: skill?.transferCount ?? 0,
-      hasEvidence: state.evidence.some((item) => item.kind === 'lesson' && item.targetId === lesson.id),
+      hasEvidence: state.evidence.some(
+        (item) => item.kind === 'lesson' && item.targetId === lesson.id,
+      ),
       dueAt: completedAt !== null && skill ? skill.dueAt : null,
     });
   }
@@ -101,42 +128,60 @@ export function buildReport(
       started: skills.length,
       completed: completedSkills.length,
       due: completedSkills.filter((item) => item.dueAt !== null && item.dueAt <= now).length,
-      overdue: completedSkills.filter((item) => item.dueAt !== null && now - item.dueAt > DAY).length,
+      overdue: completedSkills.filter((item) => item.dueAt !== null && now - item.dueAt > DAY)
+        .length,
       transfers: skills.reduce((total, item) => total + item.transfers, 0),
       evidence: state.evidence.length,
     },
     firstTry: skills.reduce((total, item) => add(total, item.firstTry), { success: 0, total: 0 }),
-    delayedRecall: skills.reduce((total, item) => add(total, item.delayedRecall), { success: 0, total: 0 }),
+    delayedRecall: skills.reduce((total, item) => add(total, item.delayedRecall), {
+      success: 0,
+      total: 0,
+    }),
+    calibration: computeCalibration(state.attempts),
     qualityCounts,
     skills,
     domains: domains.map((domain) => {
-      const inDomain = lessons.filter((lesson) => lesson.domain === domain.id && lesson.status === 'ready');
+      const inDomain = lessons.filter((lesson) => lesson.domain === domain.id);
       return {
         domain,
-        ready: inDomain.length,
+        total: inDomain.length,
         completed: inDomain.filter((lesson) => state.completions[lesson.id] !== undefined).length,
       };
     }),
   };
 }
 
-export type ErrorPattern = { lessonId: string; activityTitle: string; label: string; count: number };
+export type ErrorPattern = {
+  lessonId: string;
+  activityTitle: string;
+  label: string;
+  count: number;
+};
 
-export function errorPatterns(state: LearningState, bodies: LessonBody[], limit = 6): ErrorPattern[] {
+export function errorPatterns(
+  state: LearningState,
+  bodies: LessonBody[],
+  limit = 6,
+): ErrorPattern[] {
   const counts = new Map<string, ErrorPattern>();
   const bodyById = new Map(bodies.map((body) => [body.id, body]));
   for (const attempt of state.attempts) {
     if (attempt.outcome !== 'incorrect' || !attempt.response) continue;
-    const activity = bodyById.get(attempt.lessonId)?.activities.find((item) => item.id === attempt.activityId);
+    const activity = bodyById
+      .get(attempt.lessonId)
+      ?.activities.find((item) => item.id === attempt.activityId);
     if (!activity) continue;
     let label: string | undefined;
-    if (activity.kind === 'choice' || activity.kind === 'transfer') {
+    if (activity.kind === 'transfer') {
       label = activity.options.find((option) => option.id === attempt.response)?.label;
-    } else if (activity.kind === 'cases') {
-      const parsed = parseCaseResponse(attempt.response);
-      const item = activity.cases.find((entry) => entry.id === parsed?.caseId);
-      const chosen = activity.labels.find((entry) => entry.id === parsed?.labelId);
-      label = item && chosen ? `${item.title} → ${chosen.label}` : undefined;
+    } else if (activity.kind === 'incident') {
+      label = activity.options.find((option) => option.id === attempt.response)?.label;
+    } else if (activity.kind === 'diff') {
+      const hunk = activity.hunks.find((item) => item.id === attempt.response);
+      label = hunk ? `${hunk.file}（${hunk.header}）` : undefined;
+    } else if (activity.kind === 'code' || activity.kind === 'sql') {
+      label = '测试未通过';
     }
     if (!label) continue;
     const key = `${attempt.lessonId}/${attempt.activityId}/${label}`;

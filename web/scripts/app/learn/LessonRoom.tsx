@@ -9,42 +9,43 @@ import { clearDrafts } from './drafts';
 import { EvidenceForm } from './EvidenceForm';
 import { formatDue, useLearningState, useNow } from './hooks';
 import { InlineText } from './InlineText';
-import { Cases } from './activities/Cases';
 import { CodeExercise } from './activities/CodeExercise';
+import { DiffReviewLab } from './activities/DiffReviewLab';
 import { Explain } from './activities/Explain';
 import { Feedback } from './activities/Feedback';
+import { IncidentLab } from './activities/IncidentLab';
 import { OptionQuestion } from './activities/OptionQuestion';
 import { Recall } from './activities/Recall';
-import { SelectSet } from './activities/SelectSet';
-import { Trace } from './activities/Trace';
+import { SqlExercise } from './activities/SqlExercise';
 import type { ActivityProps, RecordInput, Tone } from './activities/types';
-import { TIER_LABEL } from './labels';
+import { SimulatorLab } from './simulators/SimulatorLab';
 
 function ActivityView(props: ActivityProps<Activity>) {
   const { activity } = props;
   switch (activity.kind) {
     case 'predict':
-    case 'choice':
     case 'transfer':
       return <OptionQuestion {...props} activity={activity} />;
     case 'explain':
       return <Explain {...props} activity={activity} />;
-    case 'trace':
-      return <Trace {...props} activity={activity} />;
-    case 'cases':
-      return <Cases {...props} activity={activity} />;
-    case 'select':
-      return <SelectSet {...props} activity={activity} />;
+    case 'simulator':
+      return <SimulatorLab {...props} activity={activity} />;
+    case 'incident':
+      return <IncidentLab {...props} activity={activity} />;
+    case 'diff':
+      return <DiffReviewLab {...props} activity={activity} />;
     case 'code':
       return <CodeExercise {...props} activity={activity} />;
+    case 'sql':
+      return <SqlExercise {...props} activity={activity} />;
     case 'recall':
       return <Recall {...props} activity={activity} />;
   }
 }
 
-function nextReadyLesson(current: LessonSummary): LessonSummary | undefined {
+function nextLesson(current: LessonSummary): LessonSummary | undefined {
   const index = LESSONS.findIndex((lesson) => lesson.id === current.id);
-  return LESSONS.slice(index + 1).find((lesson) => lesson.status === 'ready');
+  return LESSONS[index + 1];
 }
 
 export function LessonRoom({ summary, body }: { summary: LessonSummary; body: LessonBody }) {
@@ -53,6 +54,7 @@ export function LessonRoom({ summary, body }: { summary: LessonSummary; body: Le
   const progress = useMemo(() => deriveLessonProgress(body, state), [body, state]);
   const [carry, setCarry] = useState<{ index: number; text: string; tone: Tone } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [resetEpoch, setResetEpoch] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const lastIndex = useRef(progress.currentIndex);
   const domain = getDomain(summary.domain);
@@ -91,9 +93,10 @@ export function LessonRoom({ summary, body }: { summary: LessonSummary; body: Le
     clearDrafts(`${summary.id}:`);
     setCarry(null);
     setConfirmReset(false);
+    setResetEpoch((epoch) => epoch + 1);
   };
 
-  const next = nextReadyLesson(summary);
+  const next = nextLesson(summary);
   const prerequisites = prerequisiteLessons(summary);
 
   return (
@@ -105,9 +108,9 @@ export function LessonRoom({ summary, body }: { summary: LessonSummary; body: Le
               {domain.title}
             </Link>
           ) : null}
-          <span className="badge badge--muted">{TIER_LABEL[summary.tier]}</span>
+          <span className="badge badge--muted">{summary.focus}</span>
           <span className="badge badge--muted">约 {summary.minutes} 分钟</span>
-          <span className="badge badge--blue">进度只存本机</span>
+          <span className="badge badge--blue">本机离线档案</span>
         </div>
         <h1>{summary.title}</h1>
         <p className="lesson-head__lede">{summary.lede}</p>
@@ -115,7 +118,7 @@ export function LessonRoom({ summary, body }: { summary: LessonSummary; body: Le
 
       <section className="learn-context" aria-label="情境与目标">
         <div>
-          <h2>情境</h2>
+          <h2>真实场景</h2>
           <p>
             <InlineText text={body.scenario} />
           </p>
@@ -136,7 +139,7 @@ export function LessonRoom({ summary, body }: { summary: LessonSummary; body: Le
               {prerequisites.map((item, index) => (
                 <span key={item.id}>
                   {index ? '、' : ''}
-                  {item.status === 'ready' ? <Link to={`/learn/${item.id}`}>{item.title}</Link> : item.title}
+                  <Link to={`/learn/${item.id}`}>{item.title}</Link>
                 </span>
               ))}
             </p>
@@ -157,17 +160,25 @@ export function LessonRoom({ summary, body }: { summary: LessonSummary; body: Le
               >
                 <span aria-hidden="true">{done ? '✓' : index + 1}</span>
                 <strong>{activity.title}</strong>
-                <em className="sr-only">{done ? '（已完成）' : isCurrent ? '（当前）' : '（未开始）'}</em>
+                <em className="sr-only">
+                  {done ? '（已完成）' : isCurrent ? '（当前）' : '（未开始）'}
+                </em>
               </li>
             );
           })}
         </ol>
       </nav>
 
-      {carry && carry.index === progress.currentIndex - 1 ? <Feedback text={carry.text} tone={carry.tone} /> : null}
+      {carry && carry.index === progress.currentIndex - 1 ? (
+        <Feedback text={carry.text} tone={carry.tone} />
+      ) : null}
 
       {current ? (
-        <section className="learn-panel" aria-labelledby="learn-panel-title" key={current.id}>
+        <section
+          className="learn-panel"
+          aria-labelledby="learn-panel-title"
+          key={`${current.id}-${resetEpoch}`}
+        >
           <div className="learn-panel__eyebrow">
             {String(progress.currentIndex + 1).padStart(2, '0')} / {body.activities.length}
           </div>
@@ -181,7 +192,12 @@ export function LessonRoom({ summary, body }: { summary: LessonSummary; body: Le
             record={record(current)}
             announce={(text, tone) => setCarry({ index: progress.currentIndex, text, tone })}
             review={(quality, confidence) =>
-              learningStore.recordReview({ skillId: summary.concept, quality, confidence, source: 'lesson' })
+              learningStore.recordReview({
+                skillId: summary.concept,
+                quality,
+                confidence,
+                source: 'lesson',
+              })
             }
           />
         </section>
@@ -189,7 +205,7 @@ export function LessonRoom({ summary, body }: { summary: LessonSummary; body: Le
         <section className="learn-panel learn-panel--complete" aria-labelledby="learn-panel-title">
           <div className="learn-panel__eyebrow">完成一轮</div>
           <h2 id="learn-panel-title" tabIndex={-1} ref={headingRef}>
-            你完成了一次“预测到迁移”的循环
+            你完成了一次“预测到迁移”的工程闭环
           </h2>
           <div className="learn-result">
             <div>
@@ -206,7 +222,7 @@ export function LessonRoom({ summary, body }: { summary: LessonSummary; body: Le
             </div>
           </div>
           <p className="learn-prompt">
-            一次做对不是长期掌握。到期后在复习队列里不看材料重新作答，系统会按你的回忆质量调整间隔。
+            一次做对不代表长期掌握。到期后在复习队列里不看材料重新作答，系统会按你的回忆质量调整间隔。
           </p>
           <div className="learn-actions">
             {next ? (
@@ -218,13 +234,18 @@ export function LessonRoom({ summary, body }: { summary: LessonSummary; body: Le
               去复习队列
             </Link>
           </div>
-          <EvidenceForm kind="lesson" targetId={summary.id} task={body.evidence.task} checklist={body.evidence.checklist} />
+          <EvidenceForm
+            kind="lesson"
+            targetId={summary.id}
+            task={body.evidence.task}
+            checklist={body.evidence.checklist}
+          />
         </section>
       )}
 
       {explainDone ? (
         <details className="learn-recap">
-          <summary>回看本课讲解</summary>
+          <summary>回看本课核心讲解</summary>
           {body.activities
             .filter((activity) => activity.kind === 'explain')
             .map((activity) => (
@@ -246,7 +267,11 @@ export function LessonRoom({ summary, body }: { summary: LessonSummary; body: Le
             <button className="btn btn--ghost btn--sm" type="button" onClick={reset}>
               确认重置
             </button>
-            <button className="btn btn--ghost btn--sm" type="button" onClick={() => setConfirmReset(false)}>
+            <button
+              className="btn btn--ghost btn--sm"
+              type="button"
+              onClick={() => setConfirmReset(false)}
+            >
               取消
             </button>
           </span>

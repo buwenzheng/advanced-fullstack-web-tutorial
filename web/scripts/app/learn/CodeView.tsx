@@ -1,8 +1,21 @@
 import { highlightCode } from './highlight';
 
-const HIGHLIGHT_LANG: Record<string, string> = { js: 'javascript', ts: 'javascript', py: 'python', sql: 'sql' };
+const HIGHLIGHT_LANG: Record<string, string> = {
+  js: 'javascript',
+  ts: 'javascript',
+  py: 'python',
+  sql: 'sql',
+};
 
-export function CodeView({ code, lang = 'js', caption }: { code: string; lang?: string; caption?: string }) {
+export function CodeView({
+  code,
+  lang = 'js',
+  caption,
+}: {
+  code: string;
+  lang?: string;
+  caption?: string;
+}) {
   const highlighted = HIGHLIGHT_LANG[lang];
   return (
     <figure className="codeblock">

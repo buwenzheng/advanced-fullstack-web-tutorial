@@ -1,8 +1,9 @@
 import { DOMAINS, LESSONS } from '../../web/scripts/course/blueprint';
 
-export const READY_LESSON = 'algo-sliding-window';
-export const READY_CASES_LESSON = 'llm-rag-evaluation';
-const PLANNED_LESSON = LESSONS.find((lesson) => lesson.status === 'planned')?.id;
+export const PRIMARY_LESSON = 'event-loop-node';
+export const SQL_LESSON = 'sql-join-groupby';
+export const DIFF_LESSON = 'ai-diff-review';
+export const RAG_LESSON = 'llm-rag-eval-safety';
 
 export const ALL_ROUTES = [
   '#/',
@@ -17,10 +18,13 @@ export const ALL_ROUTES = [
 
 export const KEY_PAGES = [
   '#/',
-  '#/domain/algorithms',
-  `#/learn/${READY_LESSON}`,
-  `#/learn/${READY_CASES_LESSON}`,
-  ...(PLANNED_LESSON ? [`#/learn/${PLANNED_LESSON}`] : []),
+  '#/domain/backend-basics',
+  '#/domain/dsa-foundations',
+  '#/domain/system-architecture',
+  `#/learn/${PRIMARY_LESSON}`,
+  `#/learn/${SQL_LESSON}`,
+  `#/learn/${DIFF_LESSON}`,
+  `#/learn/${RAG_LESSON}`,
   '#/review',
   '#/report',
   '#/project',

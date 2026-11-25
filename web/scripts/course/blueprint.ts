@@ -1,95 +1,98 @@
-import type { Concept, Domain, DomainId, LessonSummary, Tier } from './schema.js';
+import type { Concept, Domain, DomainId, LessonSummary } from './schema.js';
 
 export const DOMAINS: Domain[] = [
   {
-    id: 'workflow',
-    title: '编程工作流',
-    short: '工作流',
-    summary: 'Git、调试、测试反馈和终端：每天都在用、却最常被跳过的基本功。',
-    outcome: '能把一个小需求拆成可回滚的提交，用复现—假设—验证的循环定位缺陷。',
-    evidence: '一组带测试的提交记录和一份缺陷定位笔记。',
-    boundary: '不覆盖具体 IDE 与 Git 托管平台的操作细节。',
+    id: 'backend-basics',
+    title: '一、后端到底是什么',
+    short: '1·后端入门',
+    summary: '从你最熟悉的 fetch() 出发，彻底看懂服务器、端口、HTTP 报文、入参校验和 CORS 报错。',
+    outcome: '能用大白话画出一次前后端通信的全貌，看懂接口状态码，写出安全接收 JSON 的接口函数。',
+    evidence: '在 HTTP 与 CORS 模拟器完成实操，并用 Python/JS 完成路由与校验练习。',
+    boundary: '不讲冷门网络协议包头字节位，只学写接口和联调必须懂的原理。',
   },
   {
-    id: 'cs-web',
-    title: '计算机与 Web 基础',
-    short: 'CS/Web',
-    summary: '数据表示、并发、事件循环、HTTP、浏览器安全与渲染。',
-    outcome: '能追踪一次请求从浏览器到服务器再回到屏幕的全过程，并指出瓶颈和失败点。',
-    evidence: '一份带时间线的请求追踪与瓶颈解释。',
-    boundary: '不深入操作系统内核实现与网络协议栈源码。',
+    id: 'dsa-foundations',
+    title: '二、数据结构基础（零基础工程版）',
+    short: '2·数据结构',
+    summary:
+      '用超市找货、火车车厢与指纹柜比喻，学会复杂度、数组双指针、链表/LRU、哈希表、栈队列和堆。',
+    outcome: '拿到工程慢代码知道怎么用 dict/Set、deque、heapq 与 LRU 缓存把耗时从几秒降到 1 毫秒。',
+    evidence: '使用数据结构可视化模拟器对比 O(n) 与 O(1)，并独立用 Python/JS 实现 LRU 与优先队列。',
+    boundary: '不搞偏门竞赛奇技淫巧，聚焦日常开发与面试最高频的数据结构。',
   },
   {
-    id: 'algorithms',
-    title: '算法与数据结构',
-    short: '算法',
-    summary: '按可迁移的解题模式组织：先判断用哪种模式，再写出不变量。',
-    outcome: '能为陌生问题选择合适模式，写出正确实现并说明复杂度。',
-    evidence: '通过测试的实现及复杂度、边界用例说明。',
-    boundary: '不以竞赛题量为目标；高级图论与数论只作参考。',
+    id: 'dsa-algorithms',
+    title: '三、核心算法与工程应用',
+    short: '3·核心算法',
+    summary:
+      '把二分查找、快排归并、滑动窗口限流、二叉树/前缀树（Trie）、图拓扑排序与动态规划一次打通。',
+    outcome:
+      '能手写二分上下界、滑动窗口限流、树图 BFS/DFS 与记忆化动规，并看穿它们在后端与 AI 里的应用。',
+    evidence: '独立跑通 6 节算法双语沙箱的边界与大数据规模断言测试。',
+    boundary: '不硬背偏难冷门定理，每节算法都直连真实全栈与 AI 工程场景。',
   },
   {
-    id: 'backend-data',
-    title: '数据与后端',
-    short: '后端数据',
-    summary: '关系模型、SQL、索引、事务、API 契约、认证授权、幂等和缓存。',
-    outcome: '能交付一个有约束、有契约测试、在重试和并发下行为正确的服务。',
-    evidence: '迁移脚本、契约测试和一次并发/重试故障演练记录。',
-    boundary: '不覆盖特定云数据库的运维操作。',
+    id: 'data-sql',
+    title: '四、数据库、SQLite 与缓存',
+    short: '4·数据SQL',
+    summary:
+      '告别 JSON 文件存数据：建表约束、真实 SQLite WASM 沙箱联查、B+ 树索引与 Redis Cache-Aside。',
+    outcome:
+      '能设计带外键约束的数据表，在浏览器真实 SQLite 引擎里写出多表联查，看懂索引与缓存失效策略。',
+    evidence: '完成两节真实 SQLite 沙箱测验，并在索引与 Redis 缓存模拟器通过验证。',
+    boundary: '不教数据库安装命令行与复杂 DBA 运维调参。',
   },
   {
-    id: 'fullstack',
-    title: '全栈产品工程',
-    short: '全栈',
-    summary: '界面状态、前后端契约、渲染模式、性能、可访问性与实时通信。',
-    outcome: '能端到端交付一个可用的功能，并解释数据如何从存储流到界面。',
-    evidence: '一个可演示的功能切片和端到端数据流说明。',
-    boundary: '不教单一框架的 API 细节；框架只是载体。',
+    id: 'api-reliability',
+    title: '五、写出线上敢用的可靠后端',
+    short: '5·可靠接口',
+    summary:
+      '登录态（Cookie vs JWT）、防越权（IDOR）、并发扣款事务锁、防连点幂等，以及耗时任务的异步队列。',
+    outcome: '能分清认证与授权，守住并发扣款和超时重试边界，避免上线第一天就出现越权或重复扣费。',
+    evidence: '通过并发事务模拟器、越权 Diff 审查，并实现 Python/JS 双语幂等执行器与死信队列。',
+    boundary: '不堆砌冷僻协议细节，先把单服务可靠性做扎实。',
   },
   {
-    id: 'quality-security',
-    title: '测试与安全',
-    short: '质量安全',
-    summary: '测试分层、威胁建模、常见 Web 攻击、密钥与依赖供应链。',
-    outcome: '能为功能选择测试层级，识别主要威胁并给出可验证的防护。',
-    evidence: '测试矩阵、威胁模型和至少一条安全回归测试。',
-    boundary: '不覆盖渗透测试工具链与合规认证流程。',
+    id: 'fullstack-ops',
+    title: '六、全栈联调、安全与上线运维',
+    short: '6·上线运维',
+    summary:
+      '事件循环防阻塞、前端请求竞态、XSS/SQL 注入防线、Trace ID 脱敏日志，以及 Docker 与灰度回滚。',
+    outcome: '能端到端跑通前后端开发到上线排障的闭环，线上出错知道顺着 Trace ID 去哪里救火。',
+    evidence: '完成事件循环与 UI 竞态模拟、XSS 转义修复及日志脱敏实验。',
+    boundary: '不绑定某家云厂商控制台菜单，重在通用交付与安全判断。',
   },
   {
-    id: 'production',
-    title: '生产工程',
-    short: '生产',
-    summary: '可观测性、SLO、韧性、限流、发布回滚与事故响应。',
-    outcome: '能让服务在部分故障下仍可控，并用数据判断何时回滚。',
-    evidence: 'SLO 定义、一份仪表盘草图、灰度与回滚演练和事故复盘。',
-    boundary: '不绑定特定云厂商或监控产品。',
+    id: 'system-architecture',
+    title: '七、分布式与系统架构设计',
+    short: '7·系统架构',
+    summary:
+      '用户量翻百倍怎么办？负载均衡与无状态扩容、限流熔断降级、主从读写分离、CAP/Outbox 与网关微服务。',
+    outcome:
+      '遇到高并发、单库瓶颈和下游雪崩时，能给出从单机平滑演进到高可用分布式架构的合理取舍方案。',
+    evidence: '在架构扩容压力模拟器调优防雪崩参数，并实现令牌桶限流、熔断器与一致性哈希分片路由。',
+    boundary: '反对一上来就盲目上几十个微服务，强调按痛点渐进演进。',
   },
   {
     id: 'ai-coding',
-    title: 'AI Coding',
-    short: 'AI Coding',
-    summary: '把 AI 当作需要明确任务、上下文、权限和验收的协作者。',
-    outcome: '能用 AI 完成真实改动，并独立验证、审查和回滚它的产出。',
-    evidence: '一次 AI 协作记录：任务说明、上下文选择、验证命令与审查意见。',
-    boundary: '具体工具与模型会变化；课程只教稳定的方法和检查点。',
+    title: '八、用 AI 写代码不翻车',
+    short: '8·AI编程',
+    summary:
+      '怎样写清 AI 任务规格书防删校验、怎样 30 秒看穿 AI PR Diff 串户雷，以及如何用代码锁死 Agent 权限。',
+    outcome: '能用最小修改范围和硬验收命令约束 AI，抓出并发串户和静默吞错，写出防路径逃逸护栏。',
+    evidence: '完成真实 AI PR Diff 审查，并实现 Python/JS 双语任务规格校验与路径沙箱守卫。',
+    boundary: '不教某款 IDE 快捷键，教你换任何模型都好用的工程防线。',
   },
   {
-    id: 'llm-agent',
-    title: 'LLM 与 Agent 工程',
-    short: 'LLM',
-    summary: 'Token 与上下文、结构化输出、检索、RAG 评估、工具调用、Agent 与护栏。',
-    outcome: '能设计可评估、可追踪、成本可控并可降级的 LLM 功能。',
-    evidence: '离线评估集、失败分类和护栏测试结果。',
-    boundary: '不训练模型；供应商 SDK 用 mock 代替，机制知识与厂商实践分离。',
-  },
-  {
-    id: 'design-collab',
-    title: '软件设计与协作',
-    short: '设计协作',
-    summary: '模块边界、ADR、代码评审、系统设计估算与一致性取舍。',
-    outcome: '能用证据做工程取舍，写出他人可审阅、可反驳的决策记录。',
-    evidence: '一份 ADR、一次代码评审意见和一份容量估算。',
-    boundary: '不覆盖组织管理与职级晋升话题。',
+    id: 'llm-engineering',
+    title: '九、给应用加上靠谱的 AI 功能',
+    short: '9·AI应用',
+    summary:
+      'Token 成本控制与 JSON 防截断、Tool Calling 身份强绑定、RAG 切片检索原理，以及召回评估与防文档投毒。',
+    outcome:
+      '能把非确定性的大模型输出关进确定性代码护栏里，搭出可度量 Recall@K 且防越权投毒的 RAG 应用。',
+    evidence: '在 RAG 流水线模拟器定位断点，并通过 Python/JS 双语评估与投毒隔离练习。',
+    boundary: '不教模型底层预训练公式，专注全栈工程师把模型安全接进业务系统。',
   },
 ];
 
@@ -99,101 +102,432 @@ type Row = {
   title: string;
   lede: string;
   minutes: number;
-  tier: Tier;
-  ready?: boolean;
+  focus: LessonSummary['focus'];
   after?: string[];
 };
 
 const ROWS: Record<DomainId, Row[]> = {
-  workflow: [
-    { id: 'flow-git-history', concept: 'flow.git-history', title: 'Git：用小提交讲清变更', lede: '每个提交只做一件事，才能审查、二分和回滚。', minutes: 15, tier: 'core' },
-    { id: 'flow-debugging', concept: 'flow.debugging', title: '调试：先复现，再假设', lede: '把“改改试试”换成可证伪的假设和最小复现。', minutes: 18, tier: 'core' },
-    { id: 'flow-test-feedback', concept: 'flow.test-feedback', title: '测试是最快的反馈回路', lede: '先写会失败的测试，再让它通过。', minutes: 16, tier: 'core', after: ['flow.debugging'] },
-    { id: 'flow-terminal', concept: 'flow.terminal', title: '终端与管道排障', lede: '用小工具组合回答“哪里出了问题”。', minutes: 14, tier: 'elective' },
+  'backend-basics': [
+    {
+      id: 'what-is-backend',
+      concept: 'basics.what-is-backend',
+      title: '后端到底在干嘛？从你熟悉的 fetch() 说起',
+      lede: '前端代码人人都能按 F12 改掉！用餐厅前厅与后厨的比喻，看清为什么核心逻辑必须放服务器。',
+      minutes: 10,
+      focus: '入门破冰',
+    },
+    {
+      id: 'http-anatomy',
+      concept: 'basics.http-anatomy',
+      title: '拆开一次网络请求：GET / POST、JSON 与状态码',
+      lede: '200、201、400、401、403、404、500 到底谁在报错？用交互解剖器一眼看穿前后端对话。',
+      minutes: 12,
+      focus: '机制模拟',
+      after: ['basics.what-is-backend'],
+    },
+    {
+      id: 'server-process-port',
+      concept: 'basics.server-process-port',
+      title: '服务器进程、端口与 .env 环境变量',
+      lede: '为什么 localhost:3000 能一直挂着等请求？127.0.0.1 和 0.0.0.0 有啥区别，密码该放哪？',
+      minutes: 12,
+      focus: '入门破冰',
+      after: ['basics.http-anatomy'],
+    },
+    {
+      id: 'json-api-validation',
+      concept: 'basics.json-api-validation',
+      title: '前后端契约：永远别轻信前端传来的 JSON',
+      lede: '就算你在 React 表单写好了必填校验，攻击者照样能用 curl 发空金额或负数过来。',
+      minutes: 12,
+      focus: '入门破冰',
+      after: ['basics.http-anatomy'],
+    },
+    {
+      id: 'cors-and-proxy',
+      concept: 'basics.cors-and-proxy',
+      title: '前端最烦的 CORS 报错，到底是谁拦了谁？',
+      lede: '其实你的请求已经发到后端了！弄懂浏览器同源保安、OPTIONS 预检和为什么开发期代理能绕开。',
+      minutes: 14,
+      focus: '机制模拟',
+      after: ['basics.http-anatomy'],
+    },
   ],
-  'cs-web': [
-    { id: 'cs-encoding', concept: 'cs.encoding', title: '数据表示：字节、编码与浮点', lede: '乱码、精度丢失和长度不一致都来自同一件事：表示方式。', minutes: 16, tier: 'core' },
-    { id: 'cs-concurrency', concept: 'cs.concurrency', title: '进程、线程与竞态', lede: '共享可变状态 + 交错执行 = 偶现缺陷。', minutes: 18, tier: 'core' },
-    { id: 'cs-event-loop', concept: 'cs.event-loop', title: '事件循环：宏任务与微任务', lede: '预测 JavaScript 回调的执行顺序。', minutes: 16, tier: 'core', after: ['cs.concurrency'] },
-    { id: 'cs-http', concept: 'cs.http', title: '一次 HTTP 请求的完整链路', lede: '从 DNS 到响应体，每一段都可能慢或失败。', minutes: 18, tier: 'core' },
-    { id: 'cs-browser-security', concept: 'cs.browser-security', title: '同源、CORS 与 Cookie', lede: 'CORS 保护的是用户，不是你的服务器。', minutes: 18, tier: 'core', after: ['cs.http'] },
-    { id: 'cs-rendering', concept: 'cs.rendering', title: '浏览器渲染流水线', lede: '样式、布局、绘制、合成：哪一步被你触发了？', minutes: 16, tier: 'core' },
-    { id: 'cs-memory', concept: 'cs.memory', title: '内存、引用与泄漏', lede: '垃圾回收只回收不可达对象。', minutes: 14, tier: 'elective' },
-    { id: 'cs-dns-cdn', concept: 'cs.dns-cdn', title: 'DNS 与 CDN 缓存', lede: '“我已经发布了，为什么用户还看到旧版？”', minutes: 14, tier: 'elective', after: ['cs.http'] },
+  'dsa-foundations': [
+    {
+      id: 'bigo-complexity',
+      concept: 'dsa.bigo-complexity',
+      title: '时间与空间复杂度：为什么两层循环一多就卡死？',
+      lede: '不用数学证明！用超市找商品对比 O(1)、O(log n)、O(n) 和 O(n²) 在 10 万条数据下的天壤之别。',
+      minutes: 12,
+      focus: '数据结构',
+      after: ['basics.what-is-backend'],
+    },
+    {
+      id: 'arrays-two-pointers',
+      concept: 'dsa.arrays-two-pointers',
+      title: '数组连续内存与双指针技巧',
+      lede: '为什么列表头部插入慢而尾部快？用左右双指针和快慢指针一趟扫完有序去重与日志合并。',
+      minutes: 14,
+      focus: '数据结构',
+      after: ['dsa.bigo-complexity'],
+    },
+    {
+      id: 'hash-map-set',
+      concept: 'dsa.hash-map-set',
+      title: '哈希表（Dict/Map）与集合（Set）：1 步定位的指纹柜',
+      lede: '把 1 万次遍历加速到 1 次直达！搞懂哈希函数、冲突和如何写 O(n) 频次统计与两数配对。',
+      minutes: 14,
+      focus: '数据结构',
+      after: ['dsa.bigo-complexity'],
+    },
+    {
+      id: 'linked-list-lru',
+      concept: 'dsa.linked-list-lru',
+      title: '链表、哨兵节点与 LRU 缓存淘汰',
+      lede: '像火车车厢一样随时摘挂节点，亲手把“哈希表 + 双向链表（OrderedDict）”拼出 O(1) LRU 缓存！',
+      minutes: 16,
+      focus: '数据结构',
+      after: ['dsa.hash-map-set', 'dsa.arrays-two-pointers'],
+    },
+    {
+      id: 'stack-queue-deque',
+      concept: 'dsa.stack-queue-deque',
+      title: '栈（LIFO）、队列（FIFO）与双端队列',
+      lede: '浏览器后退撤回用栈，排队派单用队列。亲手写出括号/标签合法匹配器与时间窗队列。',
+      minutes: 14,
+      focus: '数据结构',
+      after: ['dsa.arrays-two-pointers'],
+    },
+    {
+      id: 'heap-priority-queue',
+      concept: 'dsa.heap-priority-queue',
+      title: '堆与优先队列：急诊分诊台怎样只挑最紧要的 Top-K？',
+      lede: '100 万条商品里只要销量前 10 名，全量排序太慢！用大小为 K 的小顶堆流式动态筛出 Top-K。',
+      minutes: 16,
+      focus: '数据结构',
+      after: ['dsa.stack-queue-deque'],
+    },
   ],
-  algorithms: [
-    { id: 'algo-complexity', concept: 'algo.complexity', title: '复杂度：估算增长，而不是计时', lede: '输入翻倍时，耗时怎样变化？', minutes: 15, tier: 'core' },
-    { id: 'algo-hash-map', concept: 'algo.hash-map', title: '哈希表：用空间换查找', lede: '把“再扫一遍”变成一次查表。', minutes: 15, tier: 'core', after: ['algo.complexity'] },
-    { id: 'algo-stack-queue', concept: 'algo.stack-queue', title: '栈与队列：处理顺序决定结构', lede: '最近的先处理，还是最早的先处理？', minutes: 15, tier: 'core', after: ['algo.complexity'] },
-    { id: 'algo-binary-search', concept: 'algo.binary-search', title: '二分查找：守住不变量', lede: '边界写错一位，就会死循环或漏解。', minutes: 16, tier: 'core', after: ['algo.complexity'] },
-    { id: 'algo-two-pointers', concept: 'algo.two-pointers', title: '双指针：利用有序性剪枝', lede: '每一步都排除一批不可能的组合。', minutes: 15, tier: 'core', after: ['algo.complexity'] },
-    { id: 'algo-sliding-window', concept: 'algo.sliding-window', title: '滑动窗口：让边界跟着约束移动', lede: '右端扩张，约束破坏时持续收缩左端。', minutes: 12, tier: 'core', ready: true, after: ['algo.two-pointers'] },
-    { id: 'algo-recursion', concept: 'algo.recursion', title: '递归与树遍历', lede: '相信子问题，写清基线条件。', minutes: 18, tier: 'core', after: ['algo.stack-queue'] },
-    { id: 'algo-heap', concept: 'algo.heap', title: '堆与 Top-K', lede: '只关心最大的 K 个，就不必全排序。', minutes: 15, tier: 'core', after: ['algo.recursion'] },
-    { id: 'algo-graph-search', concept: 'algo.graph-search', title: '图搜索：BFS 与 DFS', lede: '队列给出最短步数，栈给出一条完整路径。', minutes: 18, tier: 'core', after: ['algo.stack-queue', 'algo.recursion'] },
-    { id: 'algo-backtracking', concept: 'algo.backtracking', title: '回溯：枚举加剪枝', lede: '做选择、递归、撤销选择。', minutes: 18, tier: 'elective', after: ['algo.recursion'] },
-    { id: 'algo-dynamic-programming', concept: 'algo.dynamic-programming', title: '动态规划：定义状态与转移', lede: '把重复的子问题记下来。', minutes: 20, tier: 'core', after: ['algo.recursion'] },
-    { id: 'algo-lru', concept: 'algo.lru', title: 'LRU 缓存：组合数据结构', lede: '哈希表负责找，有序结构负责淘汰。', minutes: 16, tier: 'elective', after: ['algo.hash-map'] },
+  'dsa-algorithms': [
+    {
+      id: 'binary-search-bounds',
+      concept: 'dsa.binary-search-bounds',
+      title: '二分查找与答案二分：100 万条日志 20 刀查准边界',
+      lede: '再也不怕 `left <= right` 还是 `< right` 死循环！学会精确匹配、找第一个>=目标的左边界，及二分猜阈值。',
+      minutes: 15,
+      focus: '算法推演',
+      after: ['dsa.arrays-two-pointers'],
+    },
+    {
+      id: 'sorting-quicksort-mergesort',
+      concept: 'dsa.sorting-quicksort-mergesort',
+      title: '排序家族：快排、归并排序与稳定排序取舍',
+      lede: '为什么内置 sort 能既快又稳？分治砍两半 vs 原地划分基准，什么时候相同价格顺序绝不能乱？',
+      minutes: 15,
+      focus: '算法推演',
+      after: ['dsa.bigo-complexity'],
+    },
+    {
+      id: 'sliding-window-prefix',
+      concept: 'dsa.sliding-window-prefix',
+      title: '滑动窗口与前缀和：动态统计“最近 60 秒”与连续区间',
+      lede: '限流器怎么在不扫描全表的情况下算出最近 1 分钟请求数？一进一出动态维护区间边界。',
+      minutes: 15,
+      focus: '算法推演',
+      after: ['dsa.arrays-two-pointers', 'dsa.stack-queue-deque'],
+    },
+    {
+      id: 'tree-bst-trie',
+      concept: 'dsa.tree-bst-trie',
+      title: '二叉树遍历、BST 与前缀树（Trie 自动补全）',
+      lede: '从前中后序递归、层序遍历到搜索框输入前两个字秒出候选词的前缀字典树（顺便看懂数据库树索引）。',
+      minutes: 16,
+      focus: '算法推演',
+      after: ['dsa.stack-queue-deque'],
+    },
+    {
+      id: 'graph-bfs-dfs-topo',
+      concept: 'dsa.graph-bfs-dfs-topo',
+      title: '图、BFS 最短路径、DFS 回溯与拓扑排序',
+      lede: '关系网里找最短几跳（BFS）、走迷宫试错（DFS）以及先修课/任务工作流怎么检测死循环并排序（Topo）？',
+      minutes: 16,
+      focus: '算法推演',
+      after: ['dsa.tree-bst-trie'],
+    },
+    {
+      id: 'greedy-dp-basics',
+      concept: 'dsa.greedy-dp-basics',
+      title: '贪心、记忆化递归与动态规划入门',
+      lede: '为什么“每次挑最大面额”有时会凑不出最少硬币？一步步把暴力递归缓存成表格求最省方案（DP）。',
+      minutes: 16,
+      focus: '算法推演',
+      after: ['dsa.sorting-quicksort-mergesort'],
+    },
   ],
-  'backend-data': [
-    { id: 'data-modeling', concept: 'data.modeling', title: '关系建模与约束', lede: '让数据库替你拒绝不合法的数据。', minutes: 16, tier: 'core' },
-    { id: 'data-sql', concept: 'data.sql', title: 'SQL：连接与聚合', lede: 'JOIN 会放大行数，GROUP BY 会折叠行数。', minutes: 18, tier: 'core', after: ['data.modeling'] },
-    { id: 'data-indexes', concept: 'data.indexes', title: '索引与查询计划', lede: '索引是否被用，要看计划，不要猜。', minutes: 18, tier: 'core', after: ['data.sql', 'algo.binary-search'] },
-    { id: 'data-transactions', concept: 'data.transactions', title: '事务与隔离级别', lede: '“先读再写”在并发下会丢更新。', minutes: 18, tier: 'core', after: ['data.sql', 'cs.concurrency'] },
-    { id: 'data-api-contract', concept: 'data.api-contract', title: 'API 契约与输入校验', lede: '在边界处校验一次，内部就能信任类型。', minutes: 16, tier: 'core', after: ['cs.http'] },
-    { id: 'data-auth', concept: 'data.auth', title: '认证与授权', lede: '“你是谁”和“你能做什么”是两道检查。', minutes: 18, tier: 'core', after: ['data.api-contract', 'cs.browser-security'] },
-    { id: 'data-idempotency', concept: 'data.idempotency', title: '幂等与安全重试', lede: '网络会超时，客户端会重试，扣款不能发生两次。', minutes: 16, tier: 'core', after: ['data.transactions'] },
-    { id: 'data-cache', concept: 'data.cache', title: '缓存策略与失效', lede: '缓存加速读取，也制造了第二份可能过期的真相。', minutes: 16, tier: 'core', after: ['data.sql'] },
-    { id: 'data-queue', concept: 'data.queue', title: '消息队列与异步处理', lede: '至少一次投递意味着消费者必须能处理重复。', minutes: 16, tier: 'elective', after: ['data.idempotency'] },
+  'data-sql': [
+    {
+      id: 'why-database',
+      concept: 'data.why-database',
+      title: '为什么后端不能用 JSON 文件存数据？',
+      lede: '前端习惯了 JSON 和 localStorage，但两个人同时写一个文件就会直接写坏、几万条查起来慢成蜗牛。',
+      minutes: 10,
+      focus: '入门破冰',
+      after: ['basics.what-is-backend'],
+    },
+    {
+      id: 'table-and-keys',
+      concept: 'data.table-and-keys',
+      title: '建第一张表：主键、外键与数据库硬约束',
+      lede: '把“用户”和“订单”拆成两张表，用外键和非空约束让数据库替你挡住脏数据。',
+      minutes: 12,
+      focus: '入门破冰',
+      after: ['data.why-database'],
+    },
+    {
+      id: 'sql-select-where',
+      concept: 'data.sql-select-where',
+      title: 'SQL 上手：在真实 SQLite 沙箱里查数据、过滤和分页',
+      lede: '用你熟悉的列表筛选切片类比 SELECT / WHERE / ORDER BY / LIMIT，顺便避开 NULL 陷阱。',
+      minutes: 15,
+      focus: 'SQL 沙箱',
+      after: ['data.table-and-keys'],
+    },
+    {
+      id: 'sql-join-groupby',
+      concept: 'data.sql-join-groupby',
+      title: '把两张表拼起来算账：JOIN 与 GROUP BY',
+      lede: '为什么统计每个人的订单数时，没下过单的人突然全消失了？用真实 SQLite WASM 沙箱亲手修好它。',
+      minutes: 16,
+      focus: 'SQL 沙箱',
+      after: ['data.sql-select-where'],
+    },
+    {
+      id: 'index-slow-query',
+      concept: 'data.index-slow-query',
+      title: '数据涨到百万行就卡死？索引与查询计划',
+      lede: '结合刚刚学过的树结构！搞懂 B+ 树目录最左前缀和什么时候“建了索引数据库也不用”。',
+      minutes: 15,
+      focus: '机制模拟',
+      after: ['data.sql-select-where', 'dsa.tree-bst-trie'],
+    },
+    {
+      id: 'redis-cache',
+      concept: 'data.redis-cache',
+      title: '数据库快扛不住了怎么办？内存缓存与过期时间',
+      lede: '把热点数据贴在手边便利贴（Redis）上，结合 LRU 淘汰直觉，看懂数据库改了之后便利贴旧了怎么办？',
+      minutes: 14,
+      focus: '机制模拟',
+      after: ['data.index-slow-query', 'dsa.linked-list-lru'],
+    },
   ],
-  fullstack: [
-    { id: 'stack-ui-state', concept: 'stack.ui-state', title: '界面状态：加载、错误与空态', lede: '一个请求至少有四种界面状态。', minutes: 15, tier: 'core' },
-    { id: 'stack-bff', concept: 'stack.bff', title: '前后端契约与 BFF', lede: '让后端为界面需要的形状负责。', minutes: 16, tier: 'core', after: ['data.api-contract', 'stack.ui-state'] },
-    { id: 'stack-rendering-modes', concept: 'stack.rendering-modes', title: 'CSR、SSR 与流式渲染', lede: '在哪里生成 HTML，决定了首屏和交互的时间。', minutes: 16, tier: 'core', after: ['cs.rendering'] },
-    { id: 'stack-web-performance', concept: 'stack.web-performance', title: 'Web 性能：先测量再优化', lede: 'LCP、INP、CLS 各自对应不同的问题。', minutes: 16, tier: 'core', after: ['cs.rendering'] },
-    { id: 'stack-accessibility', concept: 'stack.accessibility', title: '可访问性：语义与键盘', lede: '能用键盘完成，读屏能读懂，才算完成。', minutes: 15, tier: 'core' },
-    { id: 'stack-realtime', concept: 'stack.realtime', title: '实时通信：轮询、SSE 与 WebSocket', lede: '按数据方向和频率选择通道。', minutes: 15, tier: 'elective', after: ['cs.http'] },
+  'api-reliability': [
+    {
+      id: 'auth-session-jwt',
+      concept: 'api.auth-session-jwt',
+      title: '登录怎么记住“你是谁”？Cookie/Session 与 JWT',
+      lede: '密码绝不能存原文！对比游乐园手环（JWT）和前台存根（Session），以及为什么令牌放 HttpOnly Cookie 更安全。',
+      minutes: 14,
+      focus: '入门破冰',
+      after: ['basics.cors-and-proxy', 'data.why-database'],
+    },
+    {
+      id: 'authz-idor',
+      concept: 'api.authz-idor',
+      title: '登录了就能改别人的数据？认识水平越权（IDOR）',
+      lede: '把 URL 里的 /orders/101 改成 /orders/102 就看到了别人的地址！登录校验和资源归属校验是两码事。',
+      minutes: 14,
+      focus: '排障审查',
+      after: ['api.auth-session-jwt'],
+    },
+    {
+      id: 'tx-lost-update',
+      concept: 'api.tx-lost-update',
+      title: '两个人同时抢最后一件商品：事务与并发锁',
+      lede: '先查库存再减库存，在并发请求下会把库存扣成负数！亲眼看清怎么用原子 SQL 和事务锁住它。',
+      minutes: 16,
+      focus: '机制模拟',
+      after: ['data.sql-select-where'],
+    },
+    {
+      id: 'idempotency-retry',
+      concept: 'api.idempotency-retry',
+      title: '用户弱网连点两下支付，怎么保证只扣一次钱？',
+      lede: '给每次下单发一张唯一“防重号码牌”（Idempotency-Key），超时重试多少次都只执行一次扣款。',
+      minutes: 15,
+      focus: '机制模拟',
+      after: ['api.tx-lost-update', 'dsa.hash-map-set'],
+    },
+    {
+      id: 'async-queue',
+      concept: 'api.async-queue',
+      title: '发邮件、生成 PDF 太慢拖垮接口？异步消息队列',
+      lede: '别让用户干等 10 秒！先收下任务回个“处理中”，交给后台工人慢慢干，再防止工人重复干两遍。',
+      minutes: 13,
+      focus: '排障审查',
+      after: ['api.idempotency-retry', 'dsa.stack-queue-deque'],
+    },
   ],
-  'quality-security': [
-    { id: 'qa-test-strategy', concept: 'qa.test-strategy', title: '测试策略：选对层级', lede: '用最便宜的测试抓住最可能的缺陷。', minutes: 16, tier: 'core', after: ['flow.test-feedback'] },
-    { id: 'qa-threat-model', concept: 'qa.threat-model', title: '威胁建模', lede: '先画数据流和信任边界，再谈防护。', minutes: 18, tier: 'core' },
-    { id: 'qa-web-attacks', concept: 'qa.web-attacks', title: '注入与 XSS', lede: '数据被当成代码执行，就是注入。', minutes: 18, tier: 'core', after: ['qa.threat-model'] },
-    { id: 'qa-supply-chain', concept: 'qa.supply-chain', title: '密钥与依赖供应链', lede: '你运行的代码，大部分不是你写的。', minutes: 15, tier: 'core' },
-    { id: 'qa-integration-tests', concept: 'qa.integration-tests', title: '集成测试与端到端测试的边界', lede: '真实依赖带来信心，也带来脆弱。', minutes: 15, tier: 'elective', after: ['qa.test-strategy'] },
+  'fullstack-ops': [
+    {
+      id: 'event-loop-node',
+      concept: 'ops.event-loop-node',
+      title: '异步后端的心脏：事件循环与别堵死主线程',
+      lede: '无论是 Python asyncio 还是 Node.js，一条同步死算都能卡住整台机器！看懂微任务、宏任务与异步让步。',
+      minutes: 15,
+      focus: '机制模拟',
+      after: ['basics.server-process-port'],
+    },
+    {
+      id: 'ui-bff-race',
+      concept: 'ops.ui-bff-race',
+      title: '前端快速搜索结果错乱？请求竞态与 BFF 状态机',
+      lede: '第 1 个慢请求晚于第 2 个快请求回来，把界面覆盖成了旧词！用 reqId 与互斥状态消灭闪烁。',
+      minutes: 15,
+      focus: '机制模拟',
+      after: ['ops.event-loop-node', 'basics.json-api-validation'],
+    },
+    {
+      id: 'xss-injection',
+      concept: 'ops.xss-injection',
+      title: '输入框里写段代码就能攻击网站？XSS 与注入防线',
+      lede: '黑客最喜欢把代码伪装成普通文字。学会安全转义、拦截 javascript: 链接和 SQL 参数化占位符。',
+      minutes: 15,
+      focus: '排障审查',
+      after: ['basics.json-api-validation', 'api.authz-idor'],
+    },
+    {
+      id: 'logs-metrics-errors',
+      concept: 'ops.logs-metrics-errors',
+      title: '线上突然报 500 怎么查？结构化日志与 Trace ID',
+      lede: '别只打印 print("error") 了！给每个请求配一个身份证号（Trace ID），三步顺藤摸瓜找元凶并脱敏密码。',
+      minutes: 13,
+      focus: '排障审查',
+      after: ['basics.server-process-port'],
+    },
+    {
+      id: 'deploy-docker-rollback',
+      concept: 'ops.deploy-docker-rollback',
+      title: '从本机放到线上：容器打包、反向代理与灰度回滚',
+      lede: '告别“我电脑上明明能跑”！看懂 Nginx 转发、Docker 把环境打包带走，以及出事怎么 1 分钟切回旧版。',
+      minutes: 14,
+      focus: '排障审查',
+      after: ['ops.logs-metrics-errors', 'basics.server-process-port'],
+    },
   ],
-  production: [
-    { id: 'ops-observability', concept: 'ops.observability', title: '可观测性：日志、指标与追踪', lede: '指标告诉你“有问题”，追踪告诉你“在哪里”。', minutes: 18, tier: 'core' },
-    { id: 'ops-slo', concept: 'ops.slo', title: 'SLO 与错误预算', lede: '把“够可靠”变成可以花的预算。', minutes: 16, tier: 'core', after: ['ops.observability'] },
-    { id: 'ops-resilience', concept: 'ops.resilience', title: '超时、重试与熔断', lede: '没有超时的调用，迟早拖垮调用方。', minutes: 18, tier: 'core', after: ['data.idempotency'] },
-    { id: 'ops-rate-limit', concept: 'ops.rate-limit', title: '限流：令牌桶', lede: '允许突发，限制平均速率。', minutes: 15, tier: 'elective' },
-    { id: 'ops-release', concept: 'ops.release', title: '发布、灰度与回滚', lede: '先让少数用户承担风险，再用指标决定是否继续。', minutes: 16, tier: 'core', after: ['ops.slo'] },
-    { id: 'ops-incident', concept: 'ops.incident', title: '事故响应与复盘', lede: '先止血，再定位；复盘找系统原因，不找人。', minutes: 16, tier: 'core', after: ['ops.observability'] },
+  'system-architecture': [
+    {
+      id: 'arch-loadbalance-stateless',
+      concept: 'arch.loadbalance-stateless',
+      title: '单台服务器扛不住了？负载均衡与无状态水平扩展',
+      lede: '加到 3 台机器后，为什么用户刷新页面突然掉了登录态？学会剥离本地状态实现随时扩缩容。',
+      minutes: 15,
+      focus: '架构设计',
+      after: ['api.auth-session-jwt', 'ops.deploy-docker-rollback'],
+    },
+    {
+      id: 'arch-ratelimit-circuit',
+      concept: 'arch.ratelimit-circuit',
+      title: '大促洪峰与下游雪崩：令牌桶限流、超时与熔断降级',
+      lede: '一个非核心积分服务挂掉，为什么会拖垮整个下单主站？在架构模拟器里体验限流闸机与断路器跳闸保护。',
+      minutes: 16,
+      focus: '架构设计',
+      after: ['arch.loadbalance-stateless', 'dsa.sliding-window-prefix'],
+    },
+    {
+      id: 'arch-readwrite-sharding',
+      concept: 'arch.readwrite-sharding',
+      title: '单库读写快爆了怎么办？读写分离、主从延迟与分片路由',
+      lede: '刚注册完立刻读从库却说“用户不存在”？看清主从复制延迟坑，并用哈希分片（Consistent Hash）打散数据。',
+      minutes: 15,
+      focus: '架构设计',
+      after: ['data.redis-cache', 'arch.loadbalance-stateless'],
+    },
+    {
+      id: 'arch-cap-outbox',
+      concept: 'arch.cap-outbox',
+      title: '分布式两难（CAP）与最终一致性：发钱又发通知不丢单',
+      lede: '网络断成两半时，选“先暂停接单保绝对准确（CP）”还是“先接单再补对账（AP）”？用 Outbox 表保底。',
+      minutes: 16,
+      focus: '架构设计',
+      after: ['api.async-queue', 'arch.readwrite-sharding'],
+    },
+    {
+      id: 'arch-gateway-monolith',
+      concept: 'arch.gateway-monolith',
+      title: '架构演进：模块化单体、API 网关与什么时候别拆微服务',
+      lede: '千万别拿 3 个人团队去学大厂拆 20 个微服务！搞懂 API 网关统一收敛认证限流，先做模块化单体再按痛点拆分。',
+      minutes: 14,
+      focus: '架构设计',
+      after: ['arch.ratelimit-circuit', 'arch.cap-outbox'],
+    },
   ],
   'ai-coding': [
-    { id: 'aic-task-framing', concept: 'aic.task-framing', title: '给 AI 的任务：目标、约束与验收', lede: '模糊的任务得到看似合理的错误答案。', minutes: 14, tier: 'core' },
-    { id: 'aic-context', concept: 'aic.context', title: '上下文工程：给够而不过量', lede: '相关文件、约定和反例比长篇背景更有用。', minutes: 15, tier: 'core', after: ['aic.task-framing'] },
-    { id: 'aic-verification', concept: 'aic.verification', title: '验证 AI 产出', lede: '“看起来对”不是验收标准。', minutes: 16, tier: 'core', after: ['flow.test-feedback'] },
-    { id: 'aic-diff-review', concept: 'aic.diff-review', title: '审查 AI 生成的 Diff', lede: '重点看它悄悄改了什么。', minutes: 15, tier: 'core', after: ['aic.verification'] },
-    { id: 'aic-agent-permissions', concept: 'aic.agent-permissions', title: 'Agent 权限与工作区边界', lede: '给 Agent 的权限，就是事故的爆炸半径。', minutes: 14, tier: 'elective' },
+    {
+      id: 'ai-task-spec',
+      concept: 'aic.task-spec',
+      title: '别只给 AI 丢一句话：5 行写清目标、禁区和验收',
+      lede: '为什么你让 AI “修好接口”它却顺手删了校验？学会用最小文件和硬验收标准框住它。',
+      minutes: 12,
+      focus: '入门破冰',
+      after: ['basics.json-api-validation'],
+    },
+    {
+      id: 'ai-diff-review',
+      concept: 'aic.diff-review',
+      title: 'AI 测试全绿却藏着大雷？30 秒审查 PR Diff',
+      lede: 'AI 最爱写只测单个用户的 Happy Path。教你一眼抓出模块级共享串户变量和静默吞错。',
+      minutes: 15,
+      focus: '排障审查',
+      after: ['aic.task-spec', 'api.authz-idor'],
+    },
+    {
+      id: 'ai-guardrails',
+      concept: 'aic.guardrails',
+      title: '别让编程 Agent 乱改配置与删库：权限与路径保护',
+      lede: '你给 Agent 的工具权限就是事故的爆炸半径。用代码锁死只读边界和受保护配置文件。',
+      minutes: 13,
+      focus: 'AI 护栏',
+      after: ['aic.diff-review'],
+    },
   ],
-  'llm-agent': [
-    { id: 'llm-tokens', concept: 'llm.tokens', title: 'Token、上下文窗口与成本', lede: '模型按 token 读、按 token 收费、按 token 截断。', minutes: 15, tier: 'core' },
-    { id: 'llm-structured-output', concept: 'llm.structured-output', title: '结构化输出与校验', lede: '把模型输出当作不可信的外部输入。', minutes: 16, tier: 'core', after: ['data.api-contract'] },
-    { id: 'llm-embeddings', concept: 'llm.embeddings', title: 'Embedding 与语义检索', lede: '相似度高不等于答案正确。', minutes: 16, tier: 'core', after: ['llm.tokens'] },
-    { id: 'llm-rag', concept: 'llm.rag', title: 'RAG 流水线', lede: '切分、检索、重排、生成、引用，每一段都能失败。', minutes: 18, tier: 'core', after: ['llm.embeddings'] },
-    { id: 'llm-rag-evaluation', concept: 'llm.rag-evaluation', title: 'RAG 评估：先定位证据链，再谈模型好坏', lede: '区分检索缺失、生成不忠实和间接注入。', minutes: 15, tier: 'core', ready: true, after: ['llm.rag'] },
-    { id: 'llm-tool-calling', concept: 'llm.tool-calling', title: '工具调用与参数校验', lede: '模型只提出调用，执行与授权由你的代码负责。', minutes: 16, tier: 'core', after: ['llm.structured-output'] },
-    { id: 'llm-agent-loop', concept: 'llm.agent-loop', title: 'Agent 循环与停止条件', lede: '没有预算和停止条件的循环会一直花钱。', minutes: 16, tier: 'core', after: ['llm.tool-calling'] },
-    { id: 'llm-prompt-injection', concept: 'llm.prompt-injection', title: '提示注入与护栏', lede: '指令和数据混在同一段文本里。', minutes: 16, tier: 'core', after: ['llm.tool-calling', 'qa.threat-model'] },
-    { id: 'llm-cost-latency', concept: 'llm.cost-latency', title: '成本、延迟与降级', lede: '最贵的模型不一定是最合适的模型。', minutes: 15, tier: 'elective', after: ['llm.tokens'] },
-    { id: 'llm-mcp', concept: 'llm.mcp', title: 'MCP：工具协议与信任边界', lede: '标准化连接方式，但不替你决定该信任谁。', minutes: 15, tier: 'elective', after: ['llm.tool-calling'] },
-  ],
-  'design-collab': [
-    { id: 'arch-modules', concept: 'arch.modules', title: '模块边界与依赖方向', lede: '变化频繁的代码，不该被稳定的代码依赖。', minutes: 16, tier: 'core' },
-    { id: 'arch-adr', concept: 'arch.adr', title: 'ADR：把取舍写下来', lede: '记录背景、选项和后果，而不只是结论。', minutes: 14, tier: 'core' },
-    { id: 'arch-code-review', concept: 'arch.code-review', title: '代码评审', lede: '评审的目标是降低风险，不是展示品味。', minutes: 14, tier: 'core' },
-    { id: 'arch-system-design', concept: 'arch.system-design', title: '系统设计：从容量估算开始', lede: '先算数量级，再选架构。', minutes: 18, tier: 'core', after: ['data.cache', 'data.indexes'] },
-    { id: 'arch-consistency', concept: 'arch.consistency', title: '分布式一致性取舍', lede: '副本之间的延迟，迟早被用户看见。', minutes: 18, tier: 'elective', after: ['data.transactions', 'data.cache'] },
+  'llm-engineering': [
+    {
+      id: 'llm-tokens-json',
+      concept: 'llm.tokens-json',
+      title: '调大模型接口跟普通 API 有何不同？Token 与概率输出',
+      lede: '它不是查数据库的确定函数，而是按 Token 算钱、会截断、还会随时胡说八道的概率生成器。',
+      minutes: 12,
+      focus: '入门破冰',
+      after: ['basics.json-api-validation'],
+    },
+    {
+      id: 'llm-structured-tools',
+      concept: 'llm.structured-tools',
+      title: '让 AI 返回稳定 JSON 并安全调用你的后端工具',
+      lede: '模型只能“提议”调用哪个函数，绝不能直接 eval 或信任它的参数！加上白名单、Schema 校验和超时降级。',
+      minutes: 16,
+      focus: 'AI 护栏',
+      after: ['llm.tokens-json', 'ops.xss-injection'],
+    },
+    {
+      id: 'llm-rag-basics',
+      concept: 'llm.rag-basics',
+      title: '让 AI 看懂你公司的文档：RAG 检索增强入门',
+      lede: '大模型没学过你的内部文档，怎么办？结合前面滑动窗口与检索思路，先切块建索引再挑最相关几段给它总结。',
+      minutes: 14,
+      focus: '入门破冰',
+      after: ['llm.tokens-json', 'data.index-slow-query', 'dsa.sliding-window-prefix'],
+    },
+    {
+      id: 'llm-rag-eval-safety',
+      concept: 'llm.rag-eval-safety',
+      title: 'RAG 答错了怎么查？检索缺失、胡编与文档投毒',
+      lede: '别急着换更贵的模型！先沿“检索 → 上下文 → 生成 → 护栏”抓出真正断点，并用 Python/JS 评估。',
+      minutes: 16,
+      focus: '机制模拟',
+      after: ['llm.rag-basics'],
+    },
   ],
 };
 
@@ -205,8 +539,7 @@ export const LESSONS: LessonSummary[] = DOMAINS.flatMap((domain) =>
     title: row.title,
     lede: row.lede,
     minutes: row.minutes,
-    tier: row.tier,
-    status: row.ready ? ('ready' as const) : ('planned' as const),
+    focus: row.focus,
   })),
 );
 
@@ -214,38 +547,35 @@ export const CONCEPTS: Concept[] = DOMAINS.flatMap((domain) =>
   ROWS[domain.id].map((row) => ({
     id: row.concept,
     domain: domain.id,
-    title: row.title.split('：')[0] ?? row.title,
+    title: row.title,
     prerequisites: row.after ?? [],
   })),
 );
 
-const lessonById = new Map(LESSONS.map((lesson) => [lesson.id, lesson]));
-const lessonByConcept = new Map(LESSONS.map((lesson) => [lesson.concept, lesson]));
-const domainById = new Map(DOMAINS.map((domain) => [domain.id, domain]));
-const conceptById = new Map(CONCEPTS.map((concept) => [concept.id, concept]));
-
 export function getLesson(id: string): LessonSummary | undefined {
-  return lessonById.get(id);
+  return LESSONS.find((lesson) => lesson.id === id);
 }
 
 export function lessonForConcept(conceptId: string): LessonSummary | undefined {
-  return lessonByConcept.get(conceptId);
+  return LESSONS.find((lesson) => lesson.concept === conceptId);
 }
 
 export function getDomain(id: string): Domain | undefined {
-  return domainById.get(id as DomainId);
+  return DOMAINS.find((domain) => domain.id === id);
 }
 
 export function getConcept(id: string): Concept | undefined {
-  return conceptById.get(id);
+  return CONCEPTS.find((concept) => concept.id === id);
 }
 
-export function lessonsInDomain(domain: DomainId): LessonSummary[] {
-  return LESSONS.filter((lesson) => lesson.domain === domain);
+export function lessonsInDomain(domainId: DomainId): LessonSummary[] {
+  return LESSONS.filter((lesson) => lesson.domain === domainId);
 }
 
 export function prerequisiteLessons(lesson: LessonSummary): LessonSummary[] {
-  return (getConcept(lesson.concept)?.prerequisites ?? [])
-    .map((conceptId) => lessonForConcept(conceptId))
+  const concept = getConcept(lesson.concept);
+  if (!concept) return [];
+  return concept.prerequisites
+    .map((reqId) => lessonForConcept(reqId))
     .filter((item): item is LessonSummary => Boolean(item));
 }

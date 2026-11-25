@@ -8,17 +8,17 @@ import {
   type SkillProgress,
 } from './review-scheduler.js';
 
-export const LEARNING_STORAGE_KEY = 'ai-programmer-learning-v1';
-export const LEARNING_SCHEMA_VERSION = 3;
+export const LEARNING_STORAGE_KEY = 'ai-programmer-learning-v2';
+export const LEARNING_SCHEMA_VERSION = 1;
 
 export const ATTEMPT_KINDS = [
   'predict',
   'explain',
-  'trace',
-  'choice',
-  'cases',
-  'select',
+  'simulator',
+  'incident',
+  'diff',
   'code',
+  'sql',
   'recall',
   'transfer',
 ] as const;
@@ -34,6 +34,7 @@ const RecallQualitySchema = z.union([
   z.literal(3),
   z.literal(4),
 ]);
+
 const SkillProgressSchema = z.strictObject({
   skillId: z.string().min(1),
   reviewAttempts: z.number().int().nonnegative(),
@@ -47,6 +48,7 @@ const SkillProgressSchema = z.strictObject({
   lastConfidence: ConfidenceSchema.nullable(),
   transferCount: z.number().int().nonnegative(),
 });
+
 const ActivityAttemptSchema = z.strictObject({
   id: z.string().min(1),
   lessonId: z.string().min(1),
@@ -59,6 +61,7 @@ const ActivityAttemptSchema = z.strictObject({
   at: TimestampSchema,
   transfer: z.boolean(),
 });
+
 const ReviewEventSchema = z.strictObject({
   id: z.string().min(1),
   skillId: z.string().min(1),
@@ -67,6 +70,7 @@ const ReviewEventSchema = z.strictObject({
   at: TimestampSchema,
   source: z.enum(['lesson', 'review']),
 });
+
 const EvidenceSchema = z.strictObject({
   id: z.string().min(1),
   targetId: z.string().min(1),
@@ -84,7 +88,8 @@ function duplicateIssues(
 ): void {
   const seen = new Set<string>();
   items.forEach((item, index) => {
-    if (seen.has(item.id)) context.addIssue({ code: 'custom', path: [field, index, 'id'], message });
+    if (seen.has(item.id))
+      context.addIssue({ code: 'custom', path: [field, index, 'id'], message });
     seen.add(item.id);
   });
 }
@@ -102,7 +107,11 @@ const LearningStateSchema = z
   .superRefine((value, context) => {
     for (const [key, skill] of Object.entries(value.skills)) {
       if (key !== skill.skillId) {
-        context.addIssue({ code: 'custom', path: ['skills', key], message: '技能键必须匹配 skillId' });
+        context.addIssue({
+          code: 'custom',
+          path: ['skills', key],
+          message: '技能键必须匹配 skillId',
+        });
       }
     }
     duplicateIssues(context, 'attempts', value.attempts, '活动记录 ID 重复');
@@ -162,6 +171,7 @@ function readState(): LearningState {
 
 let state = readState();
 let version = 0;
+let seq = 0;
 let persistFailed = false;
 const listeners = new Set<() => void>();
 
@@ -175,11 +185,19 @@ function persist(): void {
   }
 }
 
-function commit(next: LearningState): void {
+function commit(next: LearningState, write = true): void {
   state = next;
   version += 1;
-  persist();
+  if (write) persist();
   listeners.forEach((listener) => listener());
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== LEARNING_STORAGE_KEY) return;
+    const next = event.newValue ? parseLearningState(event.newValue) : blankLearningState();
+    if (next) commit(next, false);
+  });
 }
 
 function ensureSkill(skillId: string, now: number): SkillProgress {
@@ -195,6 +213,10 @@ export const learningStore = {
   subscribe(listener: () => void): () => void {
     listeners.add(listener);
     return () => listeners.delete(listener);
+  },
+
+  sync(): void {
+    commit(readState(), false);
   },
 
   getVersion(): number {
@@ -217,7 +239,7 @@ export const learningStore = {
     const at = input.at ?? Date.now();
     const attempt = ActivityAttemptSchema.parse({
       ...input,
-      id: input.id ?? `${input.lessonId}:${input.activityId}:${at}:${state.attempts.length}`,
+      id: input.id ?? `${input.lessonId}:${input.activityId}:${at}:${++seq}`,
       at,
       confidence: input.confidence ?? null,
     });
@@ -244,7 +266,7 @@ export const learningStore = {
   recordReview(input: ReviewInput): SkillProgress {
     const now = input.now ?? Date.now();
     const event = ReviewEventSchema.parse({
-      id: input.id ?? `${input.skillId}:review:${now}:${state.reviews.length}`,
+      id: input.id ?? `${input.skillId}:review:${now}:${++seq}`,
       skillId: input.skillId,
       quality: input.quality,
       confidence: input.confidence ?? null,
@@ -274,7 +296,10 @@ export const learningStore = {
   completeLesson(lessonId: string, at = Date.now()): void {
     if (!lessonId) throw new Error('lessonId 不能为空');
     if (state.completions[lessonId] !== undefined) return;
-    commit({ ...state, completions: { ...state.completions, [lessonId]: TimestampSchema.parse(at) } });
+    commit({
+      ...state,
+      completions: { ...state.completions, [lessonId]: TimestampSchema.parse(at) },
+    });
   },
 
   saveEvidence(input: EvidenceInput): EvidenceEntry {

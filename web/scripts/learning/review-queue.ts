@@ -54,7 +54,10 @@ export function pickQuestion(body: LessonBody, skill: SkillProgress): ReviewQues
   return questions[skill.reviewAttempts % questions.length]!;
 }
 
-export const REVIEW_RATINGS: Record<'correct' | 'incorrect', { quality: RecallQuality; label: string }[]> = {
+export const REVIEW_RATINGS: Record<
+  'correct' | 'incorrect',
+  { quality: RecallQuality; label: string }[]
+> = {
   correct: [
     { quality: 2, label: '想了很久才确定' },
     { quality: 3, label: '基本能说清理由' },
@@ -66,9 +69,15 @@ export const REVIEW_RATINGS: Record<'correct' | 'incorrect', { quality: RecallQu
   ],
 };
 
-export function nextDueSummary(state: LearningState, lessons: LessonSummary[], now: number): number | null {
+export function nextDueSummary(
+  state: LearningState,
+  lessons: LessonSummary[],
+  now: number,
+): number | null {
   const completedConcepts = new Set(
-    lessons.filter((lesson) => state.completions[lesson.id] !== undefined).map((lesson) => lesson.concept),
+    lessons
+      .filter((lesson) => state.completions[lesson.id] !== undefined)
+      .map((lesson) => lesson.concept),
   );
   const upcoming = Object.values(state.skills)
     .filter((skill) => completedConcepts.has(skill.skillId) && skill.dueAt > now)

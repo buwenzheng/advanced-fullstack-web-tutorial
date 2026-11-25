@@ -9,7 +9,7 @@ if (!rootElement) throw new Error('缺少 #root 挂载点');
 createRoot(rootElement).render(
   <StrictMode>
     <Suspense
-      fallback={(
+      fallback={
         <div className="app" id="app">
           <main className="main" id="main">
             <div className="page">
@@ -17,7 +17,7 @@ createRoot(rootElement).render(
             </div>
           </main>
         </div>
-      )}
+      }
     >
       <RouterProvider router={router} />
     </Suspense>

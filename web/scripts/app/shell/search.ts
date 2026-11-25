@@ -16,8 +16,9 @@ const DOCS: Doc[] = [
     return {
       href: `/learn/${lesson.id}`,
       title: lesson.title,
-      sub: `${domain?.title ?? ''}${lesson.status === 'ready' ? '' : ' · 规划中'} · ${lesson.lede}`,
-      haystack: `${lesson.title} ${lesson.lede} ${lesson.concept} ${domain?.title ?? ''}`.toLowerCase(),
+      sub: `${domain?.title ?? ''} · ${lesson.focus} · ${lesson.lede}`,
+      haystack:
+        `${lesson.title} ${lesson.lede} ${lesson.concept} ${lesson.focus} ${domain?.title ?? ''}`.toLowerCase(),
     };
   }),
 ];
@@ -28,7 +29,10 @@ export function searchCourse(query: string, limit = 8): SearchHit[] {
   return DOCS.map((doc) => ({
     doc,
     score: terms.reduce(
-      (total, term) => (doc.haystack.includes(term) ? total + (doc.title.toLowerCase().includes(term) ? 3 : 1) : -Infinity),
+      (total, term) =>
+        doc.haystack.includes(term)
+          ? total + (doc.title.toLowerCase().includes(term) ? 3 : 1)
+          : -Infinity,
       0,
     ),
   }))

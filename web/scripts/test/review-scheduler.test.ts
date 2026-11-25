@@ -13,7 +13,12 @@ const NOW = 1_700_000_000_000;
 describe('review scheduler', () => {
   it('creates an immediately due skill with no false mastery', () => {
     const skill = createSkillProgress('algo.sliding-window', NOW);
-    expect(skill).toMatchObject({ skillId: 'algo.sliding-window', reviewAttempts: 0, dueAt: NOW, streak: 0 });
+    expect(skill).toMatchObject({
+      skillId: 'algo.sliding-window',
+      reviewAttempts: 0,
+      dueAt: NOW,
+      streak: 0,
+    });
     expect(isDue(skill, NOW)).toBe(true);
   });
 
@@ -46,7 +51,10 @@ describe('review scheduler', () => {
     const a = { ...createSkillProgress('z-skill', NOW), dueAt: NOW - 10 };
     const b = { ...createSkillProgress('a-skill', NOW), dueAt: NOW - 10 };
     const future = { ...createSkillProgress('future', NOW), dueAt: NOW + 1 };
-    expect(dueSkills([future, a, b], NOW).map((skill) => skill.skillId)).toEqual(['a-skill', 'z-skill']);
+    expect(dueSkills([future, a, b], NOW).map((skill) => skill.skillId)).toEqual([
+      'a-skill',
+      'z-skill',
+    ]);
   });
 
   it('tracks transfer evidence without changing review timing', () => {

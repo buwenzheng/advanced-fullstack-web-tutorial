@@ -3,8 +3,9 @@ import { entryUrl } from './lib/entry';
 
 const pages = [
   { route: '#/', slug: 'home' },
-  { route: '#/domain/algorithms', slug: 'domain-algorithms' },
-  { route: '#/learn/algo-sliding-window', slug: 'learn-algo-sliding-window' },
+  { route: '#/domain/backend-basics', slug: 'domain-backend-basics' },
+  { route: '#/learn/event-loop-node', slug: 'learn-event-loop-node' },
+  { route: '#/learn/sql-join-groupby', slug: 'learn-sql-join-groupby' },
   { route: '#/review', slug: 'review' },
   { route: '#/report', slug: 'report' },
   { route: '#/project', slug: 'project' },
@@ -28,7 +29,8 @@ test.describe('visual baseline', () => {
         await page.reload();
         await expect(page.locator('main h1')).toBeVisible();
         await page.addStyleTag({
-          content: '*, *::before, *::after { animation: none !important; transition: none !important; }',
+          content:
+            '*, *::before, *::after { animation: none !important; transition: none !important; }',
         });
         await page.waitForFunction('document.fonts.status === "loaded"');
         await page.waitForLoadState('networkidle');

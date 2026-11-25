@@ -64,7 +64,7 @@
 .badge--violet { background: var(--violet-soft); color: var(--violet); border-color: rgba(167, 139, 250, 0.28); }
 .badge--rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(251, 113, 133, 0.28); }
 .badge--blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(96, 165, 250, 0.28); }
-.badge--muted { background: var(--ink-750); color: var(--text-mute); border-color: var(--line); }
+.badge--muted { background: var(--ink-750); color: #A6B5CE; border-color: var(--line); }
 
 .eyebrow {
   font-size: 11px;
@@ -391,6 +391,24 @@ table.tbl td code { color: var(--teal); }
   outline: none;
 }
 .code-editor textarea:focus { background: rgba(45, 212, 191, 0.02); }
+.code-editor .cm-host { min-height: 260px; }
+.code-editor .cm-editor {
+  min-height: 260px;
+  max-height: 520px;
+  background: transparent;
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.code-editor .cm-scroller {
+  min-height: 260px;
+  overflow: auto;
+  font-family: var(--font-code);
+}
+.code-editor .cm-gutters {
+  background: rgba(15, 23, 42, 0.65);
+  border-right: 1px solid var(--line-soft);
+}
 .code-editor__foot {
   display: flex;
   align-items: center;

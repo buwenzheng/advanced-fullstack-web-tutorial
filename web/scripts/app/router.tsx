@@ -6,11 +6,13 @@ import HomePage from './pages/HomePage';
 import DomainPage from './pages/DomainPage';
 import NotFoundPage from './pages/NotFoundPage';
 
-const LearnPage = lazy(() => import('./pages/LearnPage'));
-const ReviewPage = lazy(() => import('./pages/ReviewPage'));
-const ReportPage = lazy(() => import('./pages/ReportPage'));
-const ProjectPage = lazy(() => import('./pages/ProjectPage'));
-const MethodPage = lazy(() => import('./pages/MethodPage'));
+const pages = {
+  learn: lazy(() => import('./pages/LearnPage')),
+  review: lazy(() => import('./pages/ReviewPage')),
+  report: lazy(() => import('./pages/ReportPage')),
+  project: lazy(() => import('./pages/ProjectPage')),
+  method: lazy(() => import('./pages/MethodPage')),
+};
 
 export const routes: RouteObject[] = [
   {
@@ -19,11 +21,11 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       { path: 'domain/:domainId', element: <DomainPage /> },
-      { path: 'learn/:lessonId', element: <LearnPage /> },
-      { path: 'review', element: <ReviewPage /> },
-      { path: 'report', element: <ReportPage /> },
-      { path: 'project', element: <ProjectPage /> },
-      { path: 'method', element: <MethodPage /> },
+      { path: 'learn/:lessonId', element: <pages.learn /> },
+      { path: 'review', element: <pages.review /> },
+      { path: 'report', element: <pages.report /> },
+      { path: 'project', element: <pages.project /> },
+      { path: 'method', element: <pages.method /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

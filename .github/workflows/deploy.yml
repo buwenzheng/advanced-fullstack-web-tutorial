@@ -2,7 +2,8 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    # 需在 Settings → Environments → github-pages 允许匹配 v* 的 tag 部署
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:

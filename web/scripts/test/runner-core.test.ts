@@ -39,12 +39,15 @@ describe('runner core', () => {
   });
 
   it('断言失败返回期望与实际', async () => {
-    const result = await executeSuite('', [
-      '__run("equal-fail", () => { assert.equal(1, 2); });',
-      '__run("strict-fail", () => { assert.strictEqual("1", 1); });',
-      '__run("deep-fail", () => { assert.equal({ a: 1 }, { a: 2 }); });',
-      '__run("custom", () => { assert.ok(false, "自定义信息"); });',
-    ].join('\n'));
+    const result = await executeSuite(
+      '',
+      [
+        '__run("equal-fail", () => { assert.equal(1, 2); });',
+        '__run("strict-fail", () => { assert.strictEqual("1", 1); });',
+        '__run("deep-fail", () => { assert.equal({ a: 1 }, { a: 2 }); });',
+        '__run("custom", () => { assert.ok(false, "自定义信息"); });',
+      ].join('\n'),
+    );
     expect(result.ok).toBe(false);
     expect(result.results.map((item) => item.ok)).toEqual([false, false, false, false]);
     expect(result.results[0]!.error).toBe('断言失败｜期望 2，实际 1');
@@ -84,11 +87,14 @@ describe('runner core', () => {
   });
 
   it('多个异步测试全部等待完成', async () => {
-    const result = await executeSuite('', [
-      '__run("slow", async () => { await new Promise((resolve) => setTimeout(resolve, 5)); });',
-      '__run("fast", async () => { await Promise.resolve(); });',
-      '__run("sync", () => {});',
-    ].join('\n'));
+    const result = await executeSuite(
+      '',
+      [
+        '__run("slow", async () => { await new Promise((resolve) => setTimeout(resolve, 5)); });',
+        '__run("fast", async () => { await Promise.resolve(); });',
+        '__run("sync", () => {});',
+      ].join('\n'),
+    );
     expect(result.ok).toBe(true);
     expect(result.results.filter((item) => item.ok)).toHaveLength(3);
   });
@@ -140,11 +146,14 @@ describe('runner worker bridge', () => {
   });
 
   it('构造函数抛错时回退到沙箱不可用提示', async () => {
-    vi.stubGlobal('Worker', class {
-      constructor() {
-        throw new Error('blocked');
-      }
-    });
+    vi.stubGlobal(
+      'Worker',
+      class {
+        constructor() {
+          throw new Error('blocked');
+        }
+      },
+    );
     await expect(runTests('', '')).resolves.toEqual({
       ok: false,
       results: [{ name: '沙箱启动', ok: false, error: '当前浏览器无法创建 Worker 沙箱' }],

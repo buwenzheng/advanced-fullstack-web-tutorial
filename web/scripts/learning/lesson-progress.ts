@@ -1,22 +1,6 @@
 import type { Activity, LessonBody, LessonSummary } from '../course/schema.js';
 import type { ActivityAttempt, LearningState } from './learning-store.js';
 
-export const TRACE_DONE = 'done';
-
-export function traceStepResponse(index: number): string {
-  return `step:${index}`;
-}
-
-export function caseResponse(caseId: string, labelId: string): string {
-  return `${caseId}=${labelId}`;
-}
-
-export function parseCaseResponse(response: string | undefined): { caseId: string; labelId: string } | null {
-  if (!response) return null;
-  const [caseId, labelId] = response.split('=');
-  return caseId && labelId ? { caseId, labelId } : null;
-}
-
 export type ActivityStatus = {
   done: boolean;
   attempts: ActivityAttempt[];
@@ -29,38 +13,16 @@ export type LessonProgress = {
   started: boolean;
 };
 
-export function revealedTraceSteps(attempts: ActivityAttempt[]): number {
-  let revealed = 0;
-  for (const attempt of attempts) {
-    const match = /^step:(\d+)$/.exec(attempt.response ?? '');
-    if (match) revealed = Math.max(revealed, Number(match[1]) + 1);
-  }
-  return revealed;
-}
-
-export function latestCaseAttempts(attempts: ActivityAttempt[]): Map<string, ActivityAttempt> {
-  const latest = new Map<string, ActivityAttempt>();
-  for (const attempt of attempts) {
-    const parsed = parseCaseResponse(attempt.response);
-    if (parsed) latest.set(parsed.caseId, attempt);
-  }
-  return latest;
-}
-
 function isDone(activity: Activity, attempts: ActivityAttempt[]): boolean {
   switch (activity.kind) {
     case 'predict':
     case 'explain':
+    case 'simulator':
       return attempts.length > 0;
-    case 'trace':
-      return attempts.some((attempt) => attempt.response === TRACE_DONE);
-    case 'cases': {
-      const latest = latestCaseAttempts(attempts);
-      return activity.cases.every((item) => latest.get(item.id)?.outcome === 'correct');
-    }
-    case 'choice':
-    case 'select':
+    case 'incident':
+    case 'diff':
     case 'code':
+    case 'sql':
     case 'recall':
     case 'transfer':
       return attempts.some((attempt) => attempt.outcome === 'correct');
@@ -86,15 +48,24 @@ export function deriveLessonProgress(lesson: LessonBody, state: LearningState): 
 
 export type LessonStatus = 'not-started' | 'in-progress' | 'complete' | 'review-due';
 
-export function lessonStatus(summary: LessonSummary, state: LearningState, now: number): LessonStatus {
+export function lessonStatus(
+  summary: LessonSummary,
+  state: LearningState,
+  now: number,
+): LessonStatus {
   if (state.completions[summary.id] !== undefined) {
     const skill = state.skills[summary.concept];
     return skill && skill.dueAt <= now ? 'review-due' : 'complete';
   }
-  return state.attempts.some((attempt) => attempt.lessonId === summary.id) ? 'in-progress' : 'not-started';
+  return state.attempts.some((attempt) => attempt.lessonId === summary.id)
+    ? 'in-progress'
+    : 'not-started';
 }
 
-export function lastActiveLesson(state: LearningState, lessons: LessonSummary[]): LessonSummary | null {
+export function lastActiveLesson(
+  state: LearningState,
+  lessons: LessonSummary[],
+): LessonSummary | null {
   const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
   for (let index = state.attempts.length - 1; index >= 0; index -= 1) {
     const attempt = state.attempts[index]!;
@@ -111,14 +82,11 @@ export function recommendNext(
 ): LessonSummary | null {
   const untouched = lessons.filter(
     (lesson) =>
-      lesson.status === 'ready' &&
       state.completions[lesson.id] === undefined &&
       !state.attempts.some((attempt) => attempt.lessonId === lesson.id),
   );
   const unlocked = untouched.find((lesson) =>
-    prerequisitesOf(lesson).every(
-      (item) => item.status !== 'ready' || state.completions[item.id] !== undefined,
-    ),
+    prerequisitesOf(lesson).every((item) => state.completions[item.id] !== undefined),
   );
   return unlocked ?? untouched[0] ?? null;
 }

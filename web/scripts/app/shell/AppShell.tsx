@@ -5,7 +5,13 @@ import Topbar from './Topbar';
 import Sidebar from './Sidebar';
 
 function PageFallback() {
-  return <div className="page"><div className="empty-state" role="status">正在加载…</div></div>;
+  return (
+    <div className="page">
+      <div className="empty-state" role="status">
+        正在加载…
+      </div>
+    </div>
+  );
 }
 
 function ShellLayout() {

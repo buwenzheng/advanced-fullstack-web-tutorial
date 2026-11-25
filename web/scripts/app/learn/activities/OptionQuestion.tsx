@@ -1,21 +1,27 @@
 import { useState } from 'react';
-import type { ChoiceActivity, PredictActivity, TransferActivity } from '../../../course/schema';
+import type { PredictActivity, TransferActivity } from '../../../course/schema';
 import { CodeView } from '../CodeView';
 import { InlineText } from '../InlineText';
+import { ConfidenceField } from './ConfidenceField';
 import { Feedback } from './Feedback';
 import type { ActivityProps } from './types';
 
-type OptionActivity = PredictActivity | ChoiceActivity | TransferActivity;
+type OptionActivity = PredictActivity | TransferActivity;
 
 const LEGEND: Record<OptionActivity['kind'], string> = {
-  predict: '先凭直觉选择，答错不扣分',
-  choice: '选择你的判断',
-  transfer: '选择你的迁移策略',
+  predict: '先凭现有直觉判断（答错不扣分，用于激活心智模型）',
+  transfer: '在新情境中选择你的迁移方案',
 };
 
-export function OptionQuestion({ activity, status, record, announce }: ActivityProps<OptionActivity>) {
+export function OptionQuestion({
+  activity,
+  status,
+  record,
+  announce,
+}: ActivityProps<OptionActivity>) {
   const last = status.attempts.at(-1);
   const [selected, setSelected] = useState(last?.response ?? '');
+  const [confidence, setConfidence] = useState(last?.confidence ?? 3);
   const lastOption = activity.options.find((option) => option.id === last?.response);
   const name = `option-${activity.id}`;
 
@@ -26,7 +32,9 @@ export function OptionQuestion({ activity, status, record, announce }: ActivityP
     if (activity.kind === 'predict') {
       const answer = activity.options.find((item) => item.id === activity.answer);
       announce(
-        correct ? option.feedback : `${option.feedback}${answer ? ` 更好的判断是：${answer.label}` : ''}`,
+        correct
+          ? option.feedback
+          : `${option.feedback}${answer ? ` 参考方向：${answer.label}` : ''}`,
         correct ? 'success' : 'info',
       );
     } else if (correct) {
@@ -35,6 +43,7 @@ export function OptionQuestion({ activity, status, record, announce }: ActivityP
     record({
       outcome: correct ? 'correct' : 'incorrect',
       response: option.id,
+      confidence: activity.kind === 'predict' ? confidence : undefined,
       transfer: activity.kind === 'transfer',
     });
   };
@@ -53,7 +62,10 @@ export function OptionQuestion({ activity, status, record, announce }: ActivityP
       <fieldset className="learn-options">
         <legend>{LEGEND[activity.kind]}</legend>
         {activity.options.map((option) => (
-          <label className={`learn-option${selected === option.id ? ' is-selected' : ''}`} key={option.id}>
+          <label
+            className={`learn-option${selected === option.id ? ' is-selected' : ''}`}
+            key={option.id}
+          >
             <input
               type="radio"
               name={name}
@@ -67,6 +79,14 @@ export function OptionQuestion({ activity, status, record, announce }: ActivityP
           </label>
         ))}
       </fieldset>
+      {activity.kind === 'predict' ? (
+        <ConfidenceField
+          name={`predict-confidence-${activity.id}`}
+          value={confidence}
+          onChange={setConfidence}
+          legend="预测信心校准（1 猜的，5 非常确定）"
+        />
+      ) : null}
       {activity.kind !== 'predict' && last && last.outcome !== 'correct' && lastOption ? (
         <Feedback text={lastOption.feedback} tone="error" />
       ) : null}

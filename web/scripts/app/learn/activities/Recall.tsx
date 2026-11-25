@@ -3,42 +3,19 @@ import type { RecallActivity } from '../../../course/schema';
 import type { RecallQuality } from '../../../learning/review-scheduler';
 import { readDraft, writeDraft } from '../drafts';
 import { InlineText } from '../InlineText';
+import { QUALITY_LABELS } from '../labels';
+import { ConfidenceField } from './ConfidenceField';
 import { Feedback } from './Feedback';
 import type { ActivityProps } from './types';
 
-export const QUALITY_LABELS: { value: RecallQuality; label: string }[] = [
-  { value: 0, label: '没想起' },
-  { value: 1, label: '很困难' },
-  { value: 2, label: '部分想起' },
-  { value: 3, label: '基本完整' },
-  { value: 4, label: '完整清晰' },
-];
-
-export function ConfidenceField({
-  name,
-  value,
-  onChange,
-}: {
-  name: string;
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <fieldset className="learn-scale">
-      <legend>你对这次回忆有多大把握？（1 最低，5 最高）</legend>
-      <div className="learn-scale__options">
-        {[1, 2, 3, 4, 5].map((item) => (
-          <label key={item}>
-            <input type="radio" name={name} checked={value === item} onChange={() => onChange(item)} />
-            <span>{item}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-export function Recall({ activity, status, lessonId, record, review, announce }: ActivityProps<RecallActivity>) {
+export function Recall({
+  activity,
+  status,
+  lessonId,
+  record,
+  review,
+  announce,
+}: ActivityProps<RecallActivity>) {
   const draftKey = `${lessonId}:${activity.id}`;
   const [text, setText] = useState(() => readDraft(draftKey) ?? '');
   const [revealed, setRevealed] = useState(false);
@@ -49,7 +26,11 @@ export function Recall({ activity, status, lessonId, record, review, announce }:
 
   const submit = () => {
     if (quality === null) return;
-    record({ outcome: quality >= 2 ? 'correct' : 'partial', response: text.trim().slice(0, 4000), confidence });
+    record({
+      outcome: quality >= 2 ? 'correct' : 'partial',
+      response: text.trim().slice(0, 4000),
+      confidence,
+    });
     review(quality, confidence);
     if (quality >= 2) {
       announce('回忆已记录，并按这次质量安排了下一次复习。接下来换一个情境再用一次。', 'success');
@@ -65,9 +46,12 @@ export function Recall({ activity, status, lessonId, record, review, announce }:
       <p className="learn-prompt">
         <InlineText text={activity.prompt} />
       </p>
-      <p className="tiny muted">先关掉其他窗口，凭记忆写。写完再对照要点，答案不会提前显示。</p>
+      <p className="tiny muted">先凭记忆写下来，再对照要点核对；答案不会提前显示。</p>
       {last && last.outcome !== 'correct' ? (
-        <Feedback text="上次回忆质量偏低，已安排较短的复习间隔。请再写一次，补上缺失的要点。" tone="error" />
+        <Feedback
+          text="上次回忆质量偏低，已安排较短的复习间隔。请再写一次，补上缺失的要点。"
+          tone="error"
+        />
       ) : null}
       <label className="learn-field">
         <span>你的回忆</span>
@@ -83,7 +67,12 @@ export function Recall({ activity, status, lessonId, record, review, announce }:
       </label>
       {!revealed ? (
         <div className="learn-actions">
-          <button className="btn btn--primary" type="button" disabled={!text.trim()} onClick={() => setRevealed(true)}>
+          <button
+            className="btn btn--primary"
+            type="button"
+            disabled={!text.trim()}
+            onClick={() => setRevealed(true)}
+          >
             写完了，对照要点
           </button>
         </div>
@@ -98,7 +87,9 @@ export function Recall({ activity, status, lessonId, record, review, announce }:
                   checked={checked.includes(index)}
                   onChange={() =>
                     setChecked((current) =>
-                      current.includes(index) ? current.filter((value) => value !== index) : [...current, index],
+                      current.includes(index)
+                        ? current.filter((value) => value !== index)
+                        : [...current, index],
                     )
                   }
                 />
@@ -126,9 +117,18 @@ export function Recall({ activity, status, lessonId, record, review, announce }:
               ))}
             </div>
           </fieldset>
-          <ConfidenceField name={`confidence-${activity.id}`} value={confidence} onChange={setConfidence} />
+          <ConfidenceField
+            name={`confidence-${activity.id}`}
+            value={confidence}
+            onChange={setConfidence}
+          />
           <div className="learn-actions">
-            <button className="btn btn--primary" type="button" disabled={quality === null} onClick={submit}>
+            <button
+              className="btn btn--primary"
+              type="button"
+              disabled={quality === null}
+              onClick={submit}
+            >
               记录回忆
             </button>
             <button className="btn btn--ghost" type="button" onClick={() => setRevealed(false)}>

@@ -11,7 +11,9 @@ export default function RouteErrorPage() {
           <div className="empty-state">页面加载失败，请刷新重试。</div>
           {detail ? <p style={{ marginTop: 12 }}>{detail}</p> : null}
           <p style={{ marginTop: 16 }}>
-            <Link className="btn btn--ghost btn--sm" to="/">返回总览</Link>
+            <Link className="btn btn--ghost btn--sm" to="/">
+              返回总览
+            </Link>
           </p>
         </div>
       </main>

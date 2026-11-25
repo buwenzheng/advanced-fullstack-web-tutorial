@@ -35,18 +35,16 @@ for (const route of KEY_PAGES) {
   }
 }
 
-test('@a11y 课时各活动状态无阻断问题', async ({ page }) => {
-  await page.goto(entryUrl('#/learn/llm-rag-evaluation'));
-  await page.getByLabel(/检索阶段/).check();
+test('@a11y 模拟器与排障活动状态无阻断问题', async ({ page }) => {
+  await page.goto(entryUrl('#/learn/event-loop-node'));
+  await page.getByLabel(/1 → 4 → 3 → 2/).check();
   await page.getByRole('button', { name: '提交预测' }).click();
   await expect(page.locator('.learn-feedback')).toBeVisible();
   let summary = await blockingViolations(page);
   expect(summary, JSON.stringify(summary, null, 2)).toEqual([]);
 
   await page.getByRole('button', { name: '读完了，开始练习' }).click();
-  for (let step = 0; step < 4; step += 1) await page.getByRole('button', { name: '显示下一步' }).click();
-  await page.getByRole('button', { name: '看完了，继续' }).click();
-  await expect(page.locator('.learn-case')).toHaveCount(3);
+  await expect(page.locator('.sim-box')).toBeVisible();
   summary = await blockingViolations(page);
   expect(summary, JSON.stringify(summary, null, 2)).toEqual([]);
 });

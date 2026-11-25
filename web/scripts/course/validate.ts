@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { executeSuite } from '../engine/runner/core.js';
+import { executeSqlChecks } from '../engine/sql/runner.js';
 import {
   ConceptSchema,
   DomainSchema,
@@ -11,6 +12,7 @@ import {
   type Activity,
   type CodeActivity,
   type LessonBody,
+  type SqlActivity,
 } from './schema.js';
 
 export type CourseInput = {
@@ -50,7 +52,8 @@ function optionIssues(where: string, options: { id: string }[], answer: string):
   const issues = duplicates(options.map((option) => option.id)).map(
     (id) => `${where}: 选项 ID 重复 ${id}`,
   );
-  if (!options.some((option) => option.id === answer)) issues.push(`${where}: 答案 ${answer} 不在选项中`);
+  if (!options.some((option) => option.id === answer))
+    issues.push(`${where}: 答案 ${answer} 不在选项中`);
   return issues;
 }
 
@@ -58,38 +61,17 @@ function activityIssues(lessonId: string, activity: Activity): string[] {
   const where = `${lessonId}/${activity.id}`;
   switch (activity.kind) {
     case 'predict':
-    case 'choice':
+    case 'incident':
     case 'transfer':
       return optionIssues(where, activity.options, activity.answer);
-    case 'cases': {
-      const labelIds = new Set(activity.labels.map((label) => label.id));
-      const issues = duplicates(activity.cases.map((item) => item.id)).map(
-        (id) => `${where}: 案例 ID 重复 ${id}`,
+    case 'diff': {
+      const issues = duplicates(activity.hunks.map((item) => item.id)).map(
+        (id) => `${where}: Diff Hunk ID 重复 ${id}`,
       );
-      for (const item of activity.cases) {
-        if (!labelIds.has(item.answer)) issues.push(`${where}/${item.id}: 答案不在分类中`);
-      }
-      if (new Set(activity.cases.map((item) => item.answer)).size < 2) {
-        issues.push(`${where}: 案例答案至少覆盖两个分类，才能训练辨别`);
+      if (!activity.hunks.some((item) => item.id === activity.buggyHunk)) {
+        issues.push(`${where}: buggyHunk ${activity.buggyHunk} 不在 hunks 中`);
       }
       return issues;
-    }
-    case 'select': {
-      const issues = duplicates(activity.options.map((option) => option.id)).map(
-        (id) => `${where}: 选项 ID 重复 ${id}`,
-      );
-      if (!activity.options.some((option) => option.required)) issues.push(`${where}: 至少一个必选项`);
-      if (!activity.options.some((option) => !option.required)) issues.push(`${where}: 至少一个干扰项`);
-      return issues;
-    }
-    case 'trace': {
-      const length = activity.frame?.length ?? 0;
-      return activity.steps.flatMap((step, index) => {
-        if (!step.highlight) return [];
-        const [start, end] = step.highlight;
-        if (!activity.frame) return [`${where}/step-${index}: 高亮需要 frame`];
-        return start > end || end >= length ? [`${where}/step-${index}: 高亮越界`] : [];
-      });
     }
     default:
       return [];
@@ -102,7 +84,8 @@ export function lessonFlowIssues(body: LessonBody): string[] {
   const kinds = activities.map((activity) => activity.kind);
   if (kinds[0] !== 'predict') issues.push(`${body.id}: 第一项活动必须是预测（先激活再讲解）`);
   if (!kinds.includes('explain')) issues.push(`${body.id}: 缺少最小讲解`);
-  if (!kinds.some((kind) => PRACTICE_KINDS.has(kind))) issues.push(`${body.id}: 缺少可判定的练习`);
+  if (!kinds.some((kind) => PRACTICE_KINDS.has(kind)))
+    issues.push(`${body.id}: 缺少可判定的实战练习`);
   const recallIndexes = kinds.flatMap((kind, index) => (kind === 'recall' ? [index] : []));
   if (recallIndexes.length !== 1) issues.push(`${body.id}: 必须恰好一项无提示回忆`);
   const recallIndex = recallIndexes[0] ?? -1;
@@ -112,7 +95,8 @@ export function lessonFlowIssues(body: LessonBody): string[] {
     issues.push(`${body.id}: 迁移任务必须排在回忆之后`);
   }
   const firstPractice = kinds.findIndex((kind) => PRACTICE_KINDS.has(kind));
-  if (recallIndex >= 0 && firstPractice > recallIndex) issues.push(`${body.id}: 练习应排在回忆之前`);
+  if (recallIndex >= 0 && firstPractice > recallIndex)
+    issues.push(`${body.id}: 练习应排在回忆之前`);
   issues.push(
     ...duplicates(activities.map((activity) => activity.id)).map(
       (id) => `${body.id}: 活动 ID 重复 ${id}`,
@@ -125,7 +109,9 @@ export function lessonFlowIssues(body: LessonBody): string[] {
     ),
   );
   for (const question of body.review.questions) {
-    issues.push(...optionIssues(`${body.id}/review/${question.id}`, question.options, question.answer));
+    issues.push(
+      ...optionIssues(`${body.id}/review/${question.id}`, question.options, question.answer),
+    );
   }
   return issues;
 }
@@ -189,16 +175,17 @@ export function validateCourse(input: CourseInput): string[] {
     const concept = concepts.find((item) => item.id === lesson.concept);
     if (!concept) issues.push(`${lesson.id}: 未知概念 ${lesson.concept}`);
     else if (concept.domain !== lesson.domain) issues.push(`${lesson.id}: 课时与概念领域不一致`);
-    const hasBody = Object.prototype.hasOwnProperty.call(input.bodies, lesson.id);
-    if (lesson.status === 'ready' && !hasBody) issues.push(`${lesson.id}: ready 课时缺少正文`);
-    if (lesson.status === 'planned' && hasBody) issues.push(`${lesson.id}: planned 课时不应已有正文`);
+    if (!Object.prototype.hasOwnProperty.call(input.bodies, lesson.id)) {
+      issues.push(`${lesson.id}: 缺少课时正文（零空壳策略要求全部课时可学）`);
+    }
   }
   for (const concept of concepts) {
-    if (conceptUse.get(concept.id) !== 1) issues.push(`${concept.id}: 每个概念必须且只能对应一个课时`);
+    if (conceptUse.get(concept.id) !== 1)
+      issues.push(`${concept.id}: 每个概念必须且只能对应一个课时`);
   }
   for (const domain of domains) {
-    if (!lessons.some((lesson) => lesson.domain === domain.id && lesson.tier === 'core')) {
-      issues.push(`${domain.id}: 每个领域至少一节核心课`);
+    if (!lessons.some((lesson) => lesson.domain === domain.id)) {
+      issues.push(`${domain.id}: 每个领域至少一节课时`);
     }
   }
 
@@ -243,11 +230,50 @@ export async function codeActivityIssues(bodies: LessonBody[]): Promise<string[]
   for (const { lessonId, activity } of codeActivities) {
     const solved = await executeSuite(activity.solution, activity.tests);
     if (!solved.ok) {
-      const failed = solved.results.filter((item) => !item.ok).map((item) => `${item.name}: ${item.error ?? ''}`);
+      const failed = solved.results
+        .filter((item) => !item.ok)
+        .map((item) => `${item.name}: ${item.error ?? ''}`);
       issues.push(`${lessonId}/${activity.id}: 参考解未通过测试 ${failed.join('; ')}`);
     }
     const starter = await executeSuite(activity.starter, activity.tests);
     if (starter.ok) issues.push(`${lessonId}/${activity.id}: 起始代码不应直接通过测试`);
+    if (activity.python) {
+      if (activity.python.starter.trim() === activity.python.solution.trim()) {
+        issues.push(`${lessonId}/${activity.id}: Python 起始代码与参考实现不能相同`);
+      }
+      if (!activity.python.tests.includes('__run(')) {
+        issues.push(`${lessonId}/${activity.id}: Python 测试缺少 __run(...) 断言`);
+      }
+    }
+  }
+  return issues;
+}
+
+export async function sqlActivityIssues(bodies: LessonBody[]): Promise<string[]> {
+  const issues: string[] = [];
+  const sqlActivities = bodies.flatMap((body) =>
+    body.activities
+      .filter((activity): activity is SqlActivity => activity.kind === 'sql')
+      .map((activity) => ({ lessonId: body.id, activity })),
+  );
+  for (const { lessonId, activity } of sqlActivities) {
+    const solved = await executeSqlChecks(
+      activity.solution,
+      activity.checks,
+      activity.schemaSummary,
+    );
+    if (!solved.ok) {
+      const failed = solved.results
+        .filter((item) => !item.ok)
+        .map((item) => `${item.name}: ${item.error ?? ''}`);
+      issues.push(`${lessonId}/${activity.id}: SQL 参考解未通过测试 ${failed.join('; ')}`);
+    }
+    const starter = await executeSqlChecks(
+      activity.starter,
+      activity.checks,
+      activity.schemaSummary,
+    );
+    if (starter.ok) issues.push(`${lessonId}/${activity.id}: SQL 起始查询不应直接通过测试`);
   }
   return issues;
 }

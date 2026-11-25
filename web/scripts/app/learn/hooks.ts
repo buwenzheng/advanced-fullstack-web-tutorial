@@ -18,16 +18,28 @@ export function useNow(refreshMs = 60_000): number {
 
 type Loaded<T> = { key: string; value: T | null; error: boolean };
 
-export function useLessonBodies(ids: string[]): { bodies: LessonBody[]; loading: boolean; error: boolean } {
+export function useLessonBodies(ids: string[]): {
+  bodies: LessonBody[];
+  loading: boolean;
+  error: boolean;
+} {
   const key = ids.join('|');
-  const [loaded, setLoaded] = useState<Loaded<LessonBody[]>>({ key: '', value: null, error: false });
+  const [loaded, setLoaded] = useState<Loaded<LessonBody[]>>({
+    key: '',
+    value: null,
+    error: false,
+  });
   useEffect(() => {
     let active = true;
     const wanted = key ? key.split('|') : [];
     Promise.all(wanted.map((id) => loadLesson(id))).then(
       (bodies) => {
         if (active) {
-          setLoaded({ key, value: bodies.filter((body): body is LessonBody => body !== null), error: false });
+          setLoaded({
+            key,
+            value: bodies.filter((body): body is LessonBody => body !== null),
+            error: false,
+          });
         }
       },
       () => {
@@ -39,7 +51,11 @@ export function useLessonBodies(ids: string[]): { bodies: LessonBody[]; loading:
     };
   }, [key]);
   const current = loaded.key === key;
-  return { bodies: current ? (loaded.value ?? []) : [], loading: !current, error: current && loaded.error };
+  return {
+    bodies: current ? (loaded.value ?? []) : [],
+    loading: !current,
+    error: current && loaded.error,
+  };
 }
 
 export function formatDue(timestamp: number, now: number): string {

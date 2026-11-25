@@ -5,7 +5,7 @@ import { learningStore } from '../../learning/learning-store';
 import { buildReport, errorPatterns, ratioText } from '../../learning/report';
 import { clearDrafts } from '../learn/drafts';
 import { formatDue, useLearningState, useLessonBodies, useNow } from '../learn/hooks';
-import { QUALITY_LABELS } from '../learn/activities/Recall';
+import { QUALITY_LABELS } from '../learn/labels';
 
 function DataControls() {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -50,7 +50,14 @@ function DataControls() {
         <button className="btn btn--ghost" type="button" onClick={() => fileRef.current?.click()}>
           导入 JSON
         </button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importFile} aria-label="选择要导入的学习记录" />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={importFile}
+          aria-label="选择要导入的学习记录"
+        />
         {confirm ? (
           <>
             <button
@@ -107,7 +114,7 @@ export default function ReportPage() {
         </div>
         <h1>学习报告</h1>
         <p className="lesson-head__lede">
-          即时表现、延迟回忆、迁移和项目证据分开呈现，不合成一个“掌握度”。每个数字都写明分母。
+          即时表现、延迟回忆、迁移和项目证据分开呈现，同时追踪预测信心校准偏差，不合成虚假的“掌握百分比”。
         </p>
       </header>
 
@@ -132,7 +139,7 @@ export default function ReportPage() {
 
       {!report.skills.length ? (
         <div className="empty-state section">
-          <p>还没有学习记录。完成第一节课后，这里会出现你的证据。</p>
+          <p>还没有学习记录。完成第一节实验课后，这里会出现你的四类证据与校准记录。</p>
           <Link className="btn btn--ghost btn--sm" to="/">
             去首页选一课
           </Link>
@@ -147,12 +154,12 @@ export default function ReportPage() {
               <div>
                 <dt>即时表现</dt>
                 <dd>{ratioText(report.firstTry)}</dd>
-                <p>可判定练习的首次作答正确数 / 首次作答数。只说明当时理解了。</p>
+                <p>排障/Diff/代码/SQL/迁移首次作答通过数 / 总数，只代表当时理解。</p>
               </div>
               <div>
                 <dt>延迟回忆</dt>
                 <dd>{ratioText(report.delayedRecall)}</dd>
-                <p>完成课时 20 小时后的复习中，评分“基本能说清”及以上的次数 / 这类复习总次数。</p>
+                <p>完成课时 20 小时后的复习中，评分“基本能说清”及以上的次数 / 总次数。</p>
               </div>
               <div>
                 <dt>迁移</dt>
@@ -167,6 +174,28 @@ export default function ReportPage() {
             </dl>
           </section>
 
+          <section className="section" aria-labelledby="calibration-title">
+            <div className="section__head">
+              <div>
+                <h2 id="calibration-title">预测信心校准</h2>
+                <p>
+                  共完成 {report.calibration.predictedTotal}{' '}
+                  次课前预测，帮助识别“盲目自信”的机制盲区。
+                </p>
+              </div>
+            </div>
+            <div className="stat-grid">
+              <div className="stat is-rose">
+                <b>{report.calibration.highConfidenceWrong}</b>
+                <span>高信心（4–5 分）却预测错</span>
+              </div>
+              <div className="stat is-teal">
+                <b>{report.calibration.lowConfidenceRight}</b>
+                <span>低信心（1–2 分）但预测对</span>
+              </div>
+            </div>
+          </section>
+
           <section className="section" aria-labelledby="quality-title">
             <div className="section__head">
               <div>
@@ -179,7 +208,9 @@ export default function ReportPage() {
                 <div className="bar-row" key={item.value}>
                   <span className="bar-row__label">{item.label}</span>
                   <span className="bar-row__track">
-                    <i style={{ width: `${(report.qualityCounts[item.value] / maxQuality) * 100}%` }} />
+                    <i
+                      style={{ width: `${(report.qualityCounts[item.value] / maxQuality) * 100}%` }}
+                    />
                   </span>
                   <span className="bar-row__val">{report.qualityCounts[item.value]}</span>
                 </div>
@@ -193,7 +224,7 @@ export default function ReportPage() {
             </div>
             {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- 可滚动区域需键盘聚焦（axe scrollable-region-focusable） */}
             <div className="tbl-wrap" tabIndex={0} role="region" aria-label="课时证据表">
-              <table>
+              <table className="tbl">
                 <thead>
                   <tr>
                     <th scope="col">课时</th>
@@ -256,10 +287,10 @@ export default function ReportPage() {
             <div className="bar-row" key={item.domain.id}>
               <span className="bar-row__label">{item.domain.title}</span>
               <span className="bar-row__track">
-                <i style={{ width: `${item.ready ? (item.completed / item.ready) * 100 : 0}%` }} />
+                <i style={{ width: `${item.total ? (item.completed / item.total) * 100 : 0}%` }} />
               </span>
               <span className="bar-row__val">
-                {item.completed}/{item.ready}
+                {item.completed}/{item.total}
               </span>
             </div>
           ))}

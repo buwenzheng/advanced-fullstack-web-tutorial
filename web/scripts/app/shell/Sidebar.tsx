@@ -37,18 +37,21 @@ export default function Sidebar({ open }: { open: boolean }) {
                 <path d={item.icon} />
               </svg>
               <span>{item.label}</span>
-              {item.to === '/review' && due ? <span className="badge badge--amber tiny">{due}</span> : null}
+              {item.to === '/review' && due ? (
+                <span className="badge badge--amber tiny">{due}</span>
+              ) : null}
             </NavLink>
           ))}
         </div>
 
         <div className="rail-head">
-          <h2>能力域</h2>
+          <h2>核心能力域</h2>
         </div>
         {DOMAINS.map((domain) => {
           const lessons = LESSONS.filter((lesson) => lesson.domain === domain.id);
-          const ready = lessons.filter((lesson) => lesson.status === 'ready');
-          const done = ready.filter((lesson) => state.completions[lesson.id] !== undefined).length;
+          const done = lessons.filter(
+            (lesson) => state.completions[lesson.id] !== undefined,
+          ).length;
           const expanded = toggled[domain.id] ?? domain.id === activeDomain;
           return (
             <div
@@ -67,7 +70,7 @@ export default function Sidebar({ open }: { open: boolean }) {
                 </span>
                 <span className="stage-node__title">{domain.title}</span>
                 <span className="badge badge--muted tiny">
-                  {done}/{ready.length}
+                  {done}/{lessons.length}
                 </span>
                 <span className="stage-node__chevron" aria-hidden="true" />
               </button>
@@ -80,16 +83,6 @@ export default function Sidebar({ open }: { open: boolean }) {
                 {lessons.map((lesson) => {
                   const status = lessonStatus(lesson, state, now);
                   const current = lesson.id === activeLessonId;
-                  if (lesson.status !== 'ready') {
-                    return (
-                      <li key={lesson.id}>
-                        <span className="lesson-link is-planned">
-                          <span>{lesson.title}</span>
-                          <span className="badge badge--muted tiny">规划中</span>
-                        </span>
-                      </li>
-                    );
-                  }
                   return (
                     <li key={lesson.id}>
                       <NavLink
@@ -103,7 +96,9 @@ export default function Sidebar({ open }: { open: boolean }) {
                           </svg>
                         </span>
                         <span>{lesson.title}</span>
-                        {status === 'review-due' ? <span className="badge badge--amber tiny">待复习</span> : null}
+                        {status === 'review-due' ? (
+                          <span className="badge badge--amber tiny">待复习</span>
+                        ) : null}
                       </NavLink>
                     </li>
                   );

@@ -9,7 +9,9 @@ import { STATUS_LABEL } from '../learn/labels';
 export default function ProjectPage() {
   const state = useLearningState();
   const now = useNow();
-  const saved = new Set(state.evidence.filter((item) => item.kind === 'milestone').map((item) => item.targetId));
+  const saved = new Set(
+    state.evidence.filter((item) => item.kind === 'milestone').map((item) => item.targetId),
+  );
 
   return (
     <article className="page">
@@ -25,7 +27,11 @@ export default function ProjectPage() {
       </header>
 
       {CAPSTONE.milestones.map((milestone, index) => (
-        <section className="project-milestone" key={milestone.id} aria-labelledby={`milestone-${milestone.id}`}>
+        <section
+          className="project-milestone"
+          key={milestone.id}
+          aria-labelledby={`milestone-${milestone.id}`}
+        >
           <div className="learn-panel__eyebrow">
             里程碑 {index + 1} · {getDomain(milestone.domain)?.title}
           </div>
@@ -37,9 +43,10 @@ export default function ProjectPage() {
               if (!lesson) return null;
               return (
                 <li key={lessonId}>
-                  {lesson.status === 'ready' ? <Link to={`/learn/${lesson.id}`}>{lesson.title}</Link> : <span>{lesson.title}</span>}
+                  <Link to={`/learn/${lesson.id}`}>{lesson.title}</Link>
                   <span className="tiny muted">
-                    {lesson.status === 'ready' ? STATUS_LABEL[lessonStatus(lesson, state, now)] : '规划中'}
+                    {' '}
+                    · {STATUS_LABEL[lessonStatus(lesson, state, now)]}
                   </span>
                 </li>
               );

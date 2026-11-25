@@ -26,7 +26,9 @@ const results = await Promise.all(
 );
 const failed = results.filter((item) => item.problem);
 for (const { source, problem } of results) {
-  console.log(`${problem ? 'FAIL' : 'PASS'} ${source.id.padEnd(28)} ${source.url}${problem ? ` (${problem})` : ''}`);
+  console.log(
+    `${problem ? 'FAIL' : 'PASS'} ${source.id.padEnd(28)} ${source.url}${problem ? ` (${problem})` : ''}`,
+  );
 }
 console.log(`INFO ${results.length - failed.length}/${results.length} sources reachable`);
 process.exit(failed.length ? 1 : 0);

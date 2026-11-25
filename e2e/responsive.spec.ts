@@ -49,18 +49,16 @@ test.describe('移动端专项', () => {
   });
 
   test('从抽屉进入课时后自动关闭', async ({ page }) => {
-    await page.goto(entryUrl('#/domain/algorithms'));
+    await page.goto(entryUrl('#/domain/backend-basics'));
     await page.locator('#menu-toggle').click();
-    await page.locator('.lesson-link[data-lesson="algo-sliding-window"]').click();
-    await expect(page).toHaveURL(/#\/learn\/algo-sliding-window$/);
+    await page.locator('.lesson-link[data-lesson="what-is-backend"]').click();
+    await expect(page).toHaveURL(/#\/learn\/what-is-backend$/);
     await expect(page.locator('#sidebar')).not.toHaveClass(/is-open/);
     await expect(page.locator('#scrim')).toBeHidden();
   });
 
   test('课时代码块在自身容器内滚动，文档无横向溢出', async ({ page }) => {
-    await page.goto(entryUrl('#/learn/algo-sliding-window'));
-    await page.getByLabel(/反复移出左端/).check();
-    await page.getByRole('button', { name: '提交预测' }).click();
+    await page.goto(entryUrl('#/learn/event-loop-node'));
     await expect(page.locator('.codeblock pre').first()).toBeVisible();
 
     const overflow = await page.evaluate(
