@@ -1,5 +1,7 @@
-import { useMastery } from '../data/mastery';
-import LangSwitch from './LangSwitch';
+import { Link } from 'react-router';
+import { LESSONS } from '../../course/blueprint';
+import { buildReviewQueue } from '../../learning/review-queue';
+import { useLearningState, useNow } from '../learn/hooks';
 import SearchBox from './SearchBox';
 
 interface TopbarProps {
@@ -8,8 +10,9 @@ interface TopbarProps {
 }
 
 export default function Topbar({ drawerOpen, onToggleDrawer }: TopbarProps) {
-  const mastery = useMastery();
-  const offset = 97.4 * (1 - mastery.course.percent / 100);
+  const state = useLearningState();
+  const now = useNow();
+  const due = buildReviewQueue(state, LESSONS, now, Number.MAX_SAFE_INTEGER).length;
 
   return (
     <header className="topbar">
@@ -22,45 +25,39 @@ export default function Topbar({ drawerOpen, onToggleDrawer }: TopbarProps) {
         aria-controls="sidebar"
         onClick={onToggleDrawer}
       >
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" /></svg>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 5.5h14M3 10h14M3 14.5h14" />
+        </svg>
       </button>
 
-      <a className="brand" href="#/" aria-label="后端进阶实验室 Backend for Frontend Engineers（返回学习总览）">
+      <Link className="brand" to="/" aria-label="程序员能力实验室（返回首页）">
         <span className="brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32"><path d="M8 11l5 5-5 5" /><path d="M16 21h8" /></svg>
+          <svg viewBox="0 0 32 32">
+            <path d="M8 11l5 5-5 5" />
+            <path d="M16 21h8" />
+          </svg>
         </span>
         <span className="brand__text">
-          <strong>后端进阶实验室</strong>
-          <em>Backend for Frontend Engineers</em>
+          <strong>程序员能力实验室</strong>
+          <em>Predict · Practice · Recall</em>
         </span>
-      </a>
+      </Link>
 
       <SearchBox />
 
       <div className="topbar__actions">
-        <LangSwitch />
-        <a className="topbar__link" href="#/lab" title="HTTP 实验台">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h9" /></svg>
-          <span>实验室</span>
-        </a>
-        <a className="topbar__link" href="#/report" title="学习报告">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V9M8 16V5M12 16v-4M16 16V7" /></svg>
-          <span>学习报告</span>
-        </a>
-        <div className="progress-chip" id="progress-chip" title="总体完成度">
-          <svg className="progress-chip__ring" viewBox="0 0 36 36" aria-hidden="true">
-            <circle className="progress-chip__track" cx="18" cy="18" r="15.5" />
-            <circle
-              className="progress-chip__value"
-              cx="18"
-              cy="18"
-              r="15.5"
-              id="progress-ring"
-              style={{ strokeDashoffset: String(offset) }}
-            />
+        <Link className="topbar__link" to="/review" title="今日复习">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 10a6 6 0 1 0 2-4.5M4 4v3h3" />
           </svg>
-          <span id="progress-label">{mastery.course.percent}%</span>
-        </div>
+          <span>{due ? `复习 ${due}` : '复习'}</span>
+        </Link>
+        <Link className="topbar__link" to="/report" title="学习报告">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 16V9M8 16V5M12 16v-4M16 16V7" />
+          </svg>
+          <span>报告</span>
+        </Link>
       </div>
     </header>
   );

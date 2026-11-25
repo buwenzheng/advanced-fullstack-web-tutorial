@@ -1,186 +1,272 @@
-import { trackSolved } from '../../state/mastery-core';
-import { store } from '../../state/store';
-import { useAllStages, useGraduation } from '../data/content';
-import { stageLabel } from '../data/labels';
-import { useMastery } from '../data/mastery';
-import { useProgress } from '../hooks/useProgress';
-import { buildReportModel, taskLabel } from '../report/report-model';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { Link } from 'react-router';
+import { DOMAINS, LESSONS } from '../../course/blueprint';
+import { learningStore } from '../../learning/learning-store';
+import { buildReport, errorPatterns, ratioText } from '../../learning/report';
+import { clearDrafts } from '../learn/drafts';
+import { formatDue, useLearningState, useLessonBodies, useNow } from '../learn/hooks';
+import { QUALITY_LABELS } from '../learn/activities/Recall';
 
-export default function ReportPage() {
-  useProgress();
-  const stages = useAllStages();
-  const graduation = useGraduation();
-  const mastery = useMastery();
+function DataControls() {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+  const [confirm, setConfirm] = useState(false);
 
-  const model = buildReportModel({
-    state: store.get(),
-    stages,
-    graduation,
-    mastery: mastery.course,
-    stageLabel,
-    isLessonMastered: (lesson) => mastery.lesson(lesson.id),
-    trackSolved,
-    milestoneDone: (projectId, milestoneId) => store.milestoneDone(projectId, milestoneId),
-  });
+  const download = () => {
+    const blob = new Blob([learningStore.export()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `learning-record-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setMessage({ text: '已导出学习记录。' });
+  };
+
+  const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const ok = learningStore.import(await file.text());
+    setMessage(
+      ok
+        ? { text: '已导入学习记录。' }
+        : { text: '导入失败：文件不是本站导出的学习记录，现有数据未改动。', error: true },
+    );
+  };
 
   return (
-    <div className="page">
-      <div className="section__head" style={{ marginBottom: 18 }}>
+    <section className="section" aria-labelledby="data-title">
+      <div className="section__head">
         <div>
-          <h1>学习报告</h1>
-          <p>所有数据保存在本机浏览器。它回答一个具体问题：哪些知识点你已经真的掌握了，哪些只是读过去了。</p>
+          <h2 id="data-title">你的数据</h2>
+          <p>作答、回忆评分、草稿和证据只保存在这台设备的浏览器里，不上传任何服务器。</p>
         </div>
       </div>
+      <div className="learn-actions">
+        <button className="btn btn--ghost" type="button" onClick={download}>
+          导出 JSON
+        </button>
+        <button className="btn btn--ghost" type="button" onClick={() => fileRef.current?.click()}>
+          导入 JSON
+        </button>
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importFile} aria-label="选择要导入的学习记录" />
+        {confirm ? (
+          <>
+            <button
+              className="btn btn--ghost"
+              type="button"
+              onClick={() => {
+                learningStore.reset();
+                clearDrafts();
+                setConfirm(false);
+                setMessage({ text: '已清空全部学习记录和草稿。' });
+              }}
+            >
+              确认清空全部
+            </button>
+            <button className="btn btn--ghost" type="button" onClick={() => setConfirm(false)}>
+              取消
+            </button>
+          </>
+        ) : (
+          <button className="btn btn--ghost" type="button" onClick={() => setConfirm(true)}>
+            清空全部记录
+          </button>
+        )}
+      </div>
+      {learningStore.persistenceFailed() ? (
+        <p className="learn-feedback is-error" role="status">
+          浏览器拒绝了本地存储（可能是隐私模式或空间已满）。本次学习仍可继续，但关闭页面后会丢失，请先导出。
+        </p>
+      ) : null}
+      {message ? (
+        <p className={`learn-feedback ${message.error ? 'is-error' : 'is-info'}`} role="status">
+          {message.text}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+export default function ReportPage() {
+  const state = useLearningState();
+  const now = useNow();
+  const report = buildReport(state, LESSONS, DOMAINS, now);
+  const startedIds = report.skills.map((item) => item.lesson.id);
+  const { bodies } = useLessonBodies(startedIds);
+  const errors = errorPatterns(state, bodies);
+  const maxQuality = Math.max(1, ...report.qualityCounts);
+
+  return (
+    <article className="page">
+      <header className="lesson-head">
+        <div className="lesson-head__meta">
+          <span className="badge badge--teal">学习报告</span>
+          <span className="badge badge--muted">只统计本机记录</span>
+        </div>
+        <h1>学习报告</h1>
+        <p className="lesson-head__lede">
+          即时表现、延迟回忆、迁移和项目证据分开呈现，不合成一个“掌握度”。每个数字都写明分母。
+        </p>
+      </header>
 
       <div className="stat-grid">
-        <div className="stat is-teal">
-          <b>{model.mastery.done}/{model.mastery.total}</b>
-          <span>课程掌握</span>
+        <div className="stat">
+          <b>{report.totals.started}</b>
+          <span>已开始课时</span>
         </div>
-        <div className="stat is-violet">
-          <b>{model.answeredCount}</b>
-          <span>已作答题目</span>
+        <div className="stat is-teal">
+          <b>{report.totals.completed}</b>
+          <span>完成一轮</span>
         </div>
         <div className="stat is-amber">
-          <b>{model.accuracy}%</b>
-          <span>题目通过率</span>
-        </div>
-        <div className="stat">
-          <b>{model.doneMilestones}/{model.totalMilestones}</b>
-          <span>项目里程碑</span>
+          <b>{report.totals.due}</b>
+          <span>当前到期</span>
         </div>
         <div className="stat is-rose">
-          <b>{model.wrongCount}</b>
-          <span>待攻克题目</span>
+          <b>{report.totals.overdue}</b>
+          <span>逾期超过 1 天</span>
         </div>
       </div>
 
-      {model.codeTracks ? (
-        <section className="section">
-          <div className="section__head">
-            <div>
-              <h2>代码练习轨道</h2>
-              <p>同一道代码题在任一语言轨道通过，即计入课程掌握。两条轨道都做一遍，能把语言差异变成真正的理解。</p>
+      {!report.skills.length ? (
+        <div className="empty-state section">
+          <p>还没有学习记录。完成第一节课后，这里会出现你的证据。</p>
+          <Link className="btn btn--ghost btn--sm" to="/">
+            去首页选一课
+          </Link>
+        </div>
+      ) : (
+        <>
+          <section className="section" aria-labelledby="evidence-title">
+            <div className="section__head">
+              <h2 id="evidence-title">四类证据</h2>
             </div>
-          </div>
-          <div className="panel">
-            <div className="panel__body">
-              <div className="bar-list">
-                {model.codeTracks.map((track) => (
-                  <div className="bar-row" key={track.label}>
-                    <span className="bar-row__label">{track.label}</span>
-                    <div className="bar-row__track">
-                      <i style={{ width: `${track.percent}%`, background: track.color }} />
-                    </div>
-                    <span className="bar-row__val">{track.done}/{track.total}</span>
-                  </div>
-                ))}
+            <dl className="report-evidence">
+              <div>
+                <dt>即时表现</dt>
+                <dd>{ratioText(report.firstTry)}</dd>
+                <p>可判定练习的首次作答正确数 / 首次作答数。只说明当时理解了。</p>
+              </div>
+              <div>
+                <dt>延迟回忆</dt>
+                <dd>{ratioText(report.delayedRecall)}</dd>
+                <p>完成课时 20 小时后的复习中，评分“基本能说清”及以上的次数 / 这类复习总次数。</p>
+              </div>
+              <div>
+                <dt>迁移</dt>
+                <dd>{report.totals.transfers} 次</dd>
+                <p>在新情境的迁移题中答对的次数。</p>
+              </div>
+              <div>
+                <dt>项目证据</dt>
+                <dd>{report.totals.evidence} 条</dd>
+                <p>你为课时或项目里程碑保存的作品记录。</p>
+              </div>
+            </dl>
+          </section>
+
+          <section className="section" aria-labelledby="quality-title">
+            <div className="section__head">
+              <div>
+                <h2 id="quality-title">回忆质量分布</h2>
+                <p>课内回忆和复习的自评，共 {state.reviews.length} 次。</p>
               </div>
             </div>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="section">
-        <div className="section__head">
-          <div>
-            <h2>各阶段掌握度</h2>
-            <p>按「该阶段内已答对的题目数 / 总题目数」计算，反映真实的理解程度而不只是勾选。</p>
-          </div>
-        </div>
-        <div className="panel">
-          <div className="panel__body">
             <div className="bar-list">
-              {model.stageBars.map((bar) => (
-                <div className="bar-row" key={bar.stage.id}>
-                  <a className="bar-row__label" href={`#/stage/${bar.stage.id}`}>{bar.label}</a>
-                  <div className="bar-row__track">
-                    <i style={{ width: `${bar.percent}%` }} />
-                  </div>
-                  <span className="bar-row__val">{bar.right}/{bar.total}</span>
+              {QUALITY_LABELS.map((item) => (
+                <div className="bar-row" key={item.value}>
+                  <span className="bar-row__label">{item.label}</span>
+                  <span className="bar-row__track">
+                    <i style={{ width: `${(report.qualityCounts[item.value] / maxQuality) * 100}%` }} />
+                  </span>
+                  <span className="bar-row__val">{report.qualityCounts[item.value]}</span>
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <section className="section">
-        <div className="section__head">
-          <div>
-            <h2>待攻克题目</h2>
-            <p>这些题你还没有答对。点进去重做一遍，比从头再看一遍有效得多。</p>
-          </div>
-        </div>
-        <div className="panel">
-          <div className="panel__body">
-            {model.wrongList.length ? (
-              <div className="list-stack">
-                {model.wrongList.map(({ task, lesson, stage, attempts }) => (
-                  <a className="lesson-row" href={`#/lesson/${lesson.id}`} key={task.id}>
-                    <span className="lesson-row__num">{stage.appendix ? 'A' : String(stage.index)}</span>
-                    <div>
-                      <div className="lesson-row__title">{taskLabel(task)}</div>
-                      <div className="lesson-row__sub">
-                        {task.kind === 'design'
-                          ? `${lesson.title} · 自检清单未完成`
-                          : `${lesson.title} · 已尝试 ${attempts} 次`}
-                      </div>
-                    </div>
-                    <span className="badge badge--rose">重做</span>
-                  </a>
+          <section className="section" aria-labelledby="skills-title">
+            <div className="section__head">
+              <h2 id="skills-title">按课时</h2>
+            </div>
+            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- 可滚动区域需键盘聚焦（axe scrollable-region-focusable） */}
+            <div className="tbl-wrap" tabIndex={0} role="region" aria-label="课时证据表">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">课时</th>
+                    <th scope="col">即时表现</th>
+                    <th scope="col">延迟回忆</th>
+                    <th scope="col">迁移</th>
+                    <th scope="col">遗忘次数</th>
+                    <th scope="col">下次复习</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.skills.map((item) => (
+                    <tr key={item.lesson.id}>
+                      <th scope="row">
+                        <Link to={`/learn/${item.lesson.id}`}>{item.lesson.title}</Link>
+                      </th>
+                      <td>{ratioText(item.firstTry)}</td>
+                      <td>{ratioText(item.delayedRecall)}</td>
+                      <td>{item.transfers}</td>
+                      <td>{item.lapses}</td>
+                      <td>{item.dueAt === null ? '未完成' : formatDue(item.dueAt, now)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="section" aria-labelledby="errors-title">
+            <div className="section__head">
+              <div>
+                <h2 id="errors-title">反复出现的错误</h2>
+                <p>错误是诊断信息。重复次数多的，下次复习时多想一步“为什么不是它”。</p>
+              </div>
+            </div>
+            {errors.length ? (
+              <ul className="report-errors">
+                {errors.map((item) => (
+                  <li key={`${item.lessonId}-${item.label}`}>
+                    <span>
+                      {item.activityTitle}：{item.label}
+                    </span>
+                    <b>{item.count} 次</b>
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
-              <div className="empty-state">目前没有待攻克的题目——要么你还没开始，要么你已经全部答对了。</div>
+              <p className="muted">暂无错误记录。</p>
             )}
-          </div>
-        </div>
-      </section>
+          </section>
+        </>
+      )}
 
-      <section className="section">
+      <section className="section" aria-labelledby="domains-title">
         <div className="section__head">
-          <div>
-            <h2>项目进度</h2>
-            <p>每个阶段的实战项目。项目的完成度比课程勾选更能说明你能不能真的交付。</p>
-          </div>
+          <h2 id="domains-title">按能力域</h2>
         </div>
-        <div className="list-stack">
-          {model.projects.map(({ project, done, total, percent }) => (
-            <a
-              className="panel"
-              href={`#/project/${project.id}`}
-              key={project.id}
-              style={{ display: 'block', padding: '16px 18px', textDecoration: 'none', color: 'inherit' }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-                <strong style={{ fontSize: 14.5 }}>{project.title}</strong>
-                <span className={`badge ${percent === 100 ? 'badge--teal' : 'badge--muted'}`}>{done}/{total}</span>
-              </div>
-              <div className="stage-card__bar" style={{ marginTop: 10 }}>
-                <i style={{ width: `${percent}%` }} />
-              </div>
-            </a>
+        <div className="bar-list">
+          {report.domains.map((item) => (
+            <div className="bar-row" key={item.domain.id}>
+              <span className="bar-row__label">{item.domain.title}</span>
+              <span className="bar-row__track">
+                <i style={{ width: `${item.ready ? (item.completed / item.ready) * 100 : 0}%` }} />
+              </span>
+              <span className="bar-row__val">
+                {item.completed}/{item.ready}
+              </span>
+            </div>
           ))}
         </div>
       </section>
 
-      {model.nextUp.length ? (
-        <section className="section">
-          <div className="panel">
-            <div className="panel__head">
-              <h3>接下来学什么</h3>
-            </div>
-            <div className="panel__body" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              {model.nextUp.map((lesson) => (
-                <a className="btn btn--ghost btn--sm" href={`#/lesson/${lesson.id}`} key={lesson.id}>
-                  {lesson.title}
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-    </div>
+      <DataControls />
+    </article>
   );
 }

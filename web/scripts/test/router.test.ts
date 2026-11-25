@@ -1,30 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { matchRoutes } from 'react-router';
 import { routes } from '../app/router';
-import { allLessons, curriculum, graduationProject } from '../content/index';
+import { DOMAINS, LESSONS } from '../course/blueprint';
 
 const paths = [
   '/',
-  ...curriculum.map((stage) => `/stage/${stage.id}`),
-  ...allLessons.map((lesson) => `/lesson/${lesson.id}`),
-  ...curriculum.flatMap((stage) => (
-    stage.projects ?? (stage.project ? [stage.project] : [])
-  )).map((project) => `/project/${project.id}`),
-  `/project/${graduationProject.id}`,
-  '/lab',
+  ...DOMAINS.map((domain) => `/domain/${domain.id}`),
+  ...LESSONS.map((lesson) => `/learn/${lesson.id}`),
+  '/review',
   '/report',
+  '/project',
+  '/method',
 ];
 
 describe('router', () => {
-  it('覆盖 62 条路由', () => {
-    expect(paths).toHaveLength(62);
+  it.each(paths)('matches %s', (path) => {
+    expect(matchRoutes(routes, path)?.at(-1)?.route.path).not.toBe('*');
   });
 
-  it.each(paths)('匹配 %s', (path) => {
-    expect(matchRoutes(routes, path)).not.toBeNull();
-  });
-
-  it('未知路径回落到总览', () => {
-    expect(matchRoutes(routes, '/nope')?.at(-1)?.route.path).toBe('*');
-  });
+  it.each(['/nope', '/lesson/m1-http', '/stage/m1', '/lab', '/learning/sliding-window'])(
+    'sends retired or unknown path %s to the not-found page',
+    (path) => {
+      expect(matchRoutes(routes, path)?.at(-1)?.route.path).toBe('*');
+    },
+  );
 });

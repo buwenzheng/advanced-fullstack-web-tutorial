@@ -1,13 +1,9 @@
-import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { ALL_ROUTES } from './lib/course';
 import { entryUrl } from './lib/entry';
 
-const routes = JSON.parse(readFileSync('e2e/routes.json', 'utf8')) as string[];
-
-test.describe('React 66 路由质量门禁', () => {
-  test.setTimeout(240_000);
-
-  for (const route of routes) {
+test.describe('路由质量门禁', () => {
+  for (const route of ALL_ROUTES) {
     test(`@routes ${route}`, async ({ page }) => {
       const issues: string[] = [];
       page.on('console', (message) => {

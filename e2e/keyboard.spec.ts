@@ -9,41 +9,38 @@ test.describe('键盘路径门禁', () => {
     await expect(page.locator('.skip-link')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('#main')).toBeFocused();
-    expect(new URL(page.url()).hash).not.toBe('#main');
+    expect(new URL(page.url()).hash).toBe('#/');
   });
 
   test('路由切换后 #main 获焦且滚动复位', async ({ page }) => {
     await page.goto(entryUrl('#/'));
     await page.evaluate(() => window.scrollTo(0, 600));
-    await page.locator('.stage-node[data-stage="m1"] .stage-node__head').click();
-    await page.locator('.lesson-link[data-lesson="m1-http"]').click();
-    await expect(page).toHaveURL(/#\/lesson\/m1-http$/);
+    await page.locator('.stage-node[data-domain="algorithms"] .stage-node__head').click();
+    await page.locator('.lesson-link[data-lesson="algo-sliding-window"]').click();
+    await expect(page).toHaveURL(/#\/learn\/algo-sliding-window$/);
     await expect(page.locator('#main')).toBeFocused();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 
-  test('搜索键盘路径：展开、ArrowDown、Enter 跳转', async ({ page }) => {
+  test('搜索：输入、ArrowDown、Enter 跳转并清空', async ({ page }) => {
     await page.goto(entryUrl('#/'));
     const search = page.locator('#search-input');
     await search.focus();
-    await page.keyboard.type('LinkHub 短链服务');
-    await expect(page.locator('.search-hit')).toHaveCount(1);
+    await page.keyboard.type('滑动窗口');
+    await expect(page.locator('.search-hit').first()).toBeVisible();
     await expect(search).toHaveAttribute('aria-expanded', 'true');
-
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('.search-hit.is-active')).toHaveCount(1);
-
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/#\/project\/x-linkhub$/);
+    await expect(page).toHaveURL(/#\/learn\/algo-sliding-window$/);
     await expect(search).toHaveValue('');
-    await expect(page.locator('.search-hit')).toHaveCount(0);
   });
 
   test('搜索 Escape 关闭结果且焦点留在输入框', async ({ page }) => {
     await page.goto(entryUrl('#/'));
     const search = page.locator('#search-input');
     await search.focus();
-    await page.keyboard.type('LinkHub');
+    await page.keyboard.type('RAG');
     await expect(page.locator('.search-hit').first()).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#search-results')).toBeHidden();
@@ -51,36 +48,32 @@ test.describe('键盘路径门禁', () => {
     await expect(search).toBeFocused();
   });
 
-  test('侧栏阶段折叠可用 Enter 操作，课时列表显隐一致', async ({ page }) => {
+  test('侧栏能力域可用 Enter 折叠展开', async ({ page }) => {
     await page.goto(entryUrl('#/'));
-    const head = page.locator('.stage-node[data-stage="m1"] .stage-node__head');
-    const lessons = page.locator('.stage-node[data-stage="m1"] .stage-node__lessons');
+    const head = page.locator('.stage-node[data-domain="algorithms"] .stage-node__head');
+    const lessons = page.locator('.stage-node[data-domain="algorithms"] .stage-node__lessons');
     await head.focus();
-    await expect(head).toBeFocused();
-
     await page.keyboard.press('Enter');
     await expect(head).toHaveAttribute('aria-expanded', 'true');
     await expect(lessons).toBeVisible();
-
     await page.keyboard.press('Enter');
     await expect(head).toHaveAttribute('aria-expanded', 'false');
     await expect(lessons).toBeHidden();
   });
 
-  test('选择题可用 Enter 与 Space 作答', async ({ page }) => {
-    await page.goto(entryUrl('#/lesson/m1-http'));
-    const options = page.locator('.quiz').first().locator('.opt');
-    const first = options.nth(0);
-    const second = options.nth(1);
-
+  test('课时选项可只用键盘作答，步骤切换后焦点移到新标题', async ({ page }) => {
+    await page.goto(entryUrl('#/learn/llm-rag-evaluation'));
+    const first = page.getByRole('radio').first();
     await first.focus();
-    await page.keyboard.press('Enter');
-    await expect(first).toHaveClass(/is-picked/);
-
-    await second.focus();
     await page.keyboard.press('Space');
-    await expect(second).toHaveClass(/is-picked/);
-    await expect(first).not.toHaveClass(/is-picked/);
+    await expect(first).toBeChecked();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('radio').nth(1)).toBeChecked();
+    await page.keyboard.press('ArrowUp');
+    await page.getByRole('button', { name: '提交预测' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#learn-panel-title')).toBeFocused();
+    await expect(page.locator('#learn-panel-title')).toHaveText('证据链模型');
   });
 });
 
@@ -98,6 +91,5 @@ test.describe('抽屉键盘可达性', () => {
     await expect(toggle).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('#sidebar')).toHaveClass(/is-open/);
-    await expect(page.locator('#scrim')).toBeVisible();
   });
 });

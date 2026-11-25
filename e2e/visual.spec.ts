@@ -3,13 +3,11 @@ import { entryUrl } from './lib/entry';
 
 const pages = [
   { route: '#/', slug: 'home' },
-  // R2 IDs also rename screenshot slugs; regenerate the affected visual baselines.
-  { route: '#/stage/m1', slug: 'stage-m1' },
-  { route: '#/lesson/m1-http', slug: 'lesson-m1-http' },
-  { route: '#/lesson/m4-coding-team', slug: 'lesson-m4-coding-team' },
-  { route: '#/project/x-linkhub', slug: 'project-x-linkhub' },
-  { route: '#/lab', slug: 'lab' },
+  { route: '#/domain/algorithms', slug: 'domain-algorithms' },
+  { route: '#/learn/algo-sliding-window', slug: 'learn-algo-sliding-window' },
+  { route: '#/review', slug: 'review' },
   { route: '#/report', slug: 'report' },
+  { route: '#/project', slug: 'project' },
 ];
 
 const viewports = [
@@ -18,7 +16,7 @@ const viewports = [
   { name: '390x844', width: 390, height: 844 },
 ];
 
-test.describe('v2 visual baseline', () => {
+test.describe('visual baseline', () => {
   for (const viewport of viewports) {
     for (const pageDef of pages) {
       test(`@visual ${pageDef.slug} @ ${viewport.name}`, async ({ page }, testInfo) => {
