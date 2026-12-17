@@ -377,12 +377,25 @@ export const SIMULATOR_REGISTRY_MAP = new Map<SimulatorId, SimulatorRegistryEntr
 );
 
 // Phase 3 与 Phase 5 逐个补充各模拟器真实组件懒加载映射
-export const SIMULATOR_COMPONENTS: Partial<
-  Record<SimulatorId, LazyExoticComponent<ComponentType<SimulatorProps>>>
+export const SIMULATOR_COMPONENTS: Record<
+  SimulatorId,
+  LazyExoticComponent<ComponentType<SimulatorProps>>
 > = {
   'cli-shell-sandbox': lazy(() => import('./CliShellSandboxSim')),
+  'git-dag': lazy(() => import('./GitDagSim')),
+  'network-handshake': lazy(() => import('./NetworkHandshakeSim')),
+  'http-anatomy': lazy(() => import('./HttpAnatomySim')),
+  'http-cors': lazy(() => import('./HttpCorsSim')),
+  'event-loop': lazy(() => import('./EventLoopSim')),
+  'ui-state-machine': lazy(() => import('./UiStateMachineSim')),
   'dsa-visualizer': lazy(() => import('./DsaVisualizerSim')),
   'query-plan': lazy(() => import('./QueryPlanSim')),
+  'redis-cache': lazy(() => import('./RedisCacheSim')),
+  'tx-concurrency': lazy(() => import('./TxConcurrencySim')),
   'security-sandbox': lazy(() => import('./SecuritySandboxSim')),
+  'arch-scale': lazy(() => import('./ArchScaleSim')),
+  'rag-pipeline': lazy(() => import('./RagPipelineSim')),
+  'agent-trace': lazy(() => import('./AgentTraceSim')),
+  'mcp-sandbox': lazy(() => import('./McpSandboxSim')),
 };
 export { lazy };
