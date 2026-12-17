@@ -8,6 +8,14 @@ import './styles/theme.css';
 
 applyThemeToDom(getPrefs().theme);
 
+if (import.meta.env.PROD && typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+  const base = import.meta.env.BASE_URL ?? './';
+  const swUrl = `${base.endsWith('/') ? base : `${base}/`}sw.js`;
+  void navigator.serviceWorker.register(swUrl).catch(() => {
+    // ignore SW registration failure in restricted environments
+  });
+}
+
 const rootEl = document.getElementById('root');
 if (!rootEl) {
   throw new Error('缺少 #root 挂载节点');

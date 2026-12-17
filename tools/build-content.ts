@@ -1,10 +1,20 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { LessonBodySchema, type LessonBody } from '@fullstack-lab/shared';
 import { CAPSTONE, CONCEPTS, LESSONS, STAGES } from '../content/blueprint';
 import { SOURCES } from '../content/sources';
 import { stageDirName } from './lib/lesson-runner';
+
+const require = createRequire(import.meta.url);
+
+function syncSqliteWasmAsset(): void {
+  const srcWasm = require.resolve('sql.js-fts5/dist/sql-wasm.wasm');
+  const destDir = path.resolve('apps/web/public/wasm');
+  fs.mkdirSync(destDir, { recursive: true });
+  fs.copyFileSync(srcWasm, path.join(destDir, 'sql-wasm.wasm'));
+}
 
 function collectLessonFiles(): string[] {
   const root = path.resolve('content/lessons');
@@ -116,6 +126,7 @@ ${loaderEntries.join('\n')}
 };
 `;
   fs.writeFileSync(path.join(generatedDir, 'lesson-loaders.ts'), loadersTs, 'utf-8');
+  syncSqliteWasmAsset();
 
   console.log(
     `内容构建完成：已收录 ${authoredIds.length} / ${LESSONS.length} 节已编写课时，产物已输出至 content/generated/。`,

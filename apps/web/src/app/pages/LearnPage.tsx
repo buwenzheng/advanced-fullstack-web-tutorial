@@ -7,8 +7,9 @@ import { saveNoteMarkdown } from '@/storage/db';
 import { useLearningSnapshot } from '@/storage/hooks';
 import { copyLessonObsidianNote, downloadLessonObsidianNote } from '@/storage/obsidian-vault';
 import { useToast } from '../components/toast-context';
+import { LessonRoom } from '../learn/LessonRoom';
 
-function LessonNoteSection({
+function BlueprintOnlyNote({
   lessonId,
   initialMarkdown,
 }: {
@@ -21,7 +22,7 @@ function LessonNoteSection({
   return (
     <section className="rounded-2xl border border-line bg-surface p-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold text-ink">Obsidian 随堂笔记（自动关联双向链接）</h2>
+        <h2 className="text-base font-bold text-ink">Obsidian 随堂笔记（预记）</h2>
         <button
           type="button"
           onClick={() =>
@@ -35,10 +36,10 @@ function LessonNoteSection({
         </button>
       </div>
       <textarea
-        rows={5}
+        rows={4}
         value={noteText}
         onChange={(e) => setNoteText(e.target.value)}
-        placeholder="记录你的核心直觉、踩坑记录或机制总结，导出时会自动生成 YAML Frontmatter 与 [[wikilinks]]..."
+        placeholder="可提前记录个人预习思考..."
         className="mt-3 w-full rounded-xl border border-line bg-surface-elevated p-3 font-mono text-xs text-ink"
       />
     </section>
@@ -53,9 +54,6 @@ export function LearnPage() {
   const { pushToast } = useToast();
 
   const [loaded, setLoaded] = useState<{ id: string; body: LessonBody | null } | null>(null);
-  const savedNote = snapshot.notes.find(
-    (n) => n.targetType === 'lesson' && n.targetId === lessonId,
-  );
 
   useEffect(() => {
     let active = true;
@@ -85,6 +83,12 @@ export function LearnPage() {
   const loadingBody = loaded?.id !== summary.id;
   const body = loaded?.id === summary.id ? loaded.body : null;
   const progressMap = new Map(snapshot.progress.map((p) => [p.lessonId, p]));
+  const progress = progressMap.get(summary.id);
+  const skill = snapshot.reviews.find((s) => s.skillId === summary.concept);
+  const note = snapshot.notes.find((n) => n.targetType === 'lesson' && n.targetId === summary.id);
+  const draftsMap = new Map(
+    snapshot.drafts.filter((d) => d.lessonId === summary.id).map((d) => [d.key, d.code]),
+  );
   const missing = missingPrerequisites(summary, CONCEPTS, LESSONS, progressMap);
 
   return (
@@ -96,7 +100,7 @@ export function LearnPage() {
               <Link to={`/domain/${stage.id}`} className="hover:underline">
                 {stage.title}
               </Link>{' '}
-              · 第 {summary.order} 课
+              · 第 {summary.order} 课 · ~{summary.minutes} 分钟
             </div>
             <h1 className="mt-1 text-2xl font-bold text-ink">{summary.title}</h1>
             <p className="mt-2 text-sm text-muted">{summary.lede}</p>
@@ -143,35 +147,39 @@ export function LearnPage() {
         )}
       </section>
 
-      <section className="rounded-2xl border border-line bg-surface p-6">
-        {loadingBody ? (
-          <div className="text-sm text-muted">正在加载课程实验台...</div>
-        ) : body ? (
-          <div className="space-y-3">
-            <div className="text-sm font-semibold text-ink">真实场景：{body.scenario}</div>
-            <div className="text-xs text-muted">
-              本课含 {body.activities.length} 个认知活动环节（完整交互课室将在 Phase 2
-              接通编辑器与三沙箱 Worker）。
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-2">
+      {loadingBody ? (
+        <div className="rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
+          正在加载课室交互模块...
+        </div>
+      ) : body ? (
+        <LessonRoom
+          key={summary.id}
+          summary={summary}
+          stage={stage}
+          body={body}
+          progress={progress}
+          skill={skill}
+          note={note}
+          draftsMap={draftsMap}
+        />
+      ) : (
+        <>
+          <section className="rounded-2xl border border-line bg-surface p-6">
             <div className="text-sm font-semibold text-ink">
               课程正文待编写（已在 108 课蓝图中注册）
             </div>
-            <p className="text-xs text-muted">
+            <p className="mt-1 text-xs text-muted">
               可通过 <code>pnpm lesson:new {summary.id}</code> 生成该课标准模板并由{' '}
               <code>pnpm validate:lesson {summary.id}</code> 校验。
             </p>
-          </div>
-        )}
-      </section>
-
-      <LessonNoteSection
-        key={`${summary.id}:${savedNote?.version ?? 0}`}
-        lessonId={summary.id}
-        initialMarkdown={savedNote?.markdown ?? ''}
-      />
+          </section>
+          <BlueprintOnlyNote
+            key={`${summary.id}:${note?.version ?? 0}`}
+            lessonId={summary.id}
+            initialMarkdown={note?.markdown ?? ''}
+          />
+        </>
+      )}
     </div>
   );
 }

@@ -6,4 +6,5 @@ export * from './learning/review-scheduler';
 export * from './learning/review-queue';
 export * from './learning/lesson-progress';
 export * from './learning/report';
+export * from './learning/sql-check';
 export * from './obsidian/exporter';

@@ -6,6 +6,7 @@ coverage/
 playwright-report/
 test-results/
 content/generated/
+apps/web/public/wasm/
 *.tsbuildinfo
 .env
 .env.*

@@ -96,6 +96,30 @@ export function ReportPage() {
       </section>
 
       <section className="rounded-2xl border border-line bg-surface p-6">
+        <h2 className="text-base font-bold text-ink">直觉校准（预测把握度 vs 实际结果）</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3 text-xs">
+          <div className="rounded-xl border border-line bg-surface-elevated p-3.5">
+            <div className="text-muted">累计预激活预测</div>
+            <div className="mt-1 font-mono text-lg font-bold text-ink">
+              {report.calibration.predictedTotal} 题
+            </div>
+          </div>
+          <div className="rounded-xl border border-line bg-surface-elevated p-3.5">
+            <div className="text-muted">高信心误判（把握 ≥ 4 但答错）</div>
+            <div className="mt-1 font-mono text-lg font-bold text-danger">
+              {report.calibration.highConfidenceWrong} 次
+            </div>
+          </div>
+          <div className="rounded-xl border border-line bg-surface-elevated p-3.5">
+            <div className="text-muted">低信心蒙对（把握 ≤ 2 但答对）</div>
+            <div className="mt-1 font-mono text-lg font-bold text-warn">
+              {report.calibration.lowConfidenceRight} 次
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-surface p-6">
         <h2 className="text-base font-bold text-ink">13 阶段进度分布</h2>
         <div className="mt-4 space-y-3">
           {report.stages.map((s) => {

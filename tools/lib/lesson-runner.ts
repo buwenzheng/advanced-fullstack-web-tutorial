@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import vm from 'node:vm';
 import {
+  evaluateSqlAgainstChecks,
   LessonBodySchema,
   type CodeActivity,
   type LessonBody,
@@ -71,114 +72,6 @@ function runPythonSnippet(code: string, tests: string): { ok: boolean; error?: s
   }
 }
 
-type SqlCheckRow = Record<string, string | number | boolean | null>;
-
-function normalizeValue(v: unknown): string | number | boolean | null {
-  if (v === null || v === undefined) return null;
-  if (v instanceof Uint8Array) return Buffer.from(v).toString('hex');
-  if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') return v;
-  return String(v);
-}
-
-function seedCheckDatabase(
-  db: InstanceType<SqlJsStatic['Database']>,
-  check: SqlActivity['checks'][number],
-): void {
-  db.run('PRAGMA foreign_keys = ON;');
-  if (check.seedSql) {
-    db.exec(check.seedSql);
-  }
-  if (check.seed) {
-    for (const [table, rows] of Object.entries(check.seed)) {
-      if (rows.length === 0) continue;
-      const firstRow = rows[0];
-      if (!firstRow) continue;
-      const cols = Object.keys(firstRow);
-      if (cols.length === 0) continue;
-      const placeholders = cols.map(() => '?').join(', ');
-      const stmt = db.prepare(
-        `INSERT INTO "${table}" (${cols.map((c) => `"${c}"`).join(', ')}) VALUES (${placeholders});`,
-      );
-      try {
-        for (const row of rows) {
-          stmt.run(
-            cols.map((c) => {
-              const v = row[c];
-              if (typeof v === 'boolean') return v ? 1 : 0;
-              return v ?? null;
-            }),
-          );
-        }
-      } finally {
-        stmt.free();
-      }
-    }
-  }
-}
-
-function rowsFromExec(
-  result: ReturnType<InstanceType<SqlJsStatic['Database']>['exec']>,
-): SqlCheckRow[] {
-  const last = result[result.length - 1];
-  if (!last) return [];
-  return last.values.map((vals) => {
-    const obj: SqlCheckRow = {};
-    for (const [idx, col] of last.columns.entries()) {
-      obj[col] = normalizeValue(vals[idx]);
-    }
-    return obj;
-  });
-}
-
-function canonicalRowKey(row: SqlCheckRow): string {
-  const sorted = Object.keys(row)
-    .sort()
-    .map((k) => [k, row[k]]);
-  return JSON.stringify(sorted);
-}
-
-function rowsMatch(actual: SqlCheckRow[], expected: SqlCheckRow[], ordered: boolean): boolean {
-  if (actual.length !== expected.length) return false;
-  if (ordered) {
-    return actual.every((row, i) => {
-      const exp = expected[i];
-      return exp !== undefined && canonicalRowKey(row) === canonicalRowKey(exp);
-    });
-  }
-  const actualSorted = actual.map(canonicalRowKey).sort();
-  const expectedSorted = expected.map(canonicalRowKey).sort();
-  return actualSorted.every((k, i) => k === expectedSorted[i]);
-}
-
-async function runSqlAgainstChecks(
-  sqlText: string,
-  checks: SqlActivity['checks'],
-): Promise<{ ok: boolean; error?: string }> {
-  const SQL = await getSqlJs();
-  for (const check of checks) {
-    const db = new SQL.Database();
-    try {
-      seedCheckDatabase(db, check);
-      const result = db.exec(sqlText);
-      const actual = rowsFromExec(result);
-      if (!rowsMatch(actual, check.expectedRows, Boolean(check.ordered))) {
-        return {
-          ok: false,
-          error: `用例 "${check.name}" 返回结果不匹配：预期 ${JSON.stringify(check.expectedRows)}，实际 ${JSON.stringify(actual)}`,
-        };
-      }
-    } catch (err) {
-      return {
-        ok: false,
-        error: `用例 "${check.name}" 执行报错：${err instanceof Error ? err.message : String(err)}`,
-      };
-    } finally {
-      db.close();
-    }
-  }
-  return { ok: true };
-}
-
 function validateOptionRefs(lesson: LessonBody): void {
   const checkOptions = (label: string, options: { id: string }[], answer: string): void => {
     const ids = options.map((o) => o.id);
@@ -239,13 +132,17 @@ async function validateCodeActivity(lessonId: string, act: CodeActivity): Promis
 }
 
 async function validateSqlActivity(lessonId: string, act: SqlActivity): Promise<void> {
-  const starterRes = await runSqlAgainstChecks(act.starter, act.checks);
+  const SQL = await getSqlJs();
+  const starterRes = evaluateSqlAgainstChecks(() => new SQL.Database(), act.starter, act.checks);
   if (starterRes.ok) {
     throw new Error(`${lessonId}/${act.id} (SQL): starter 起始 SQL 竟然通过了全部检查，必须先失败`);
   }
-  const solRes = await runSqlAgainstChecks(act.solution, act.checks);
+  const solRes = evaluateSqlAgainstChecks(() => new SQL.Database(), act.solution, act.checks);
   if (!solRes.ok) {
-    throw new Error(`${lessonId}/${act.id} (SQL): solution 参考 SQL 未通过：${solRes.error}`);
+    const firstErr = solRes.results.find((r) => !r.passed);
+    throw new Error(
+      `${lessonId}/${act.id} (SQL): solution 参考 SQL 未通过 (${firstErr?.name ?? ''}): ${firstErr?.error ?? ''}`,
+    );
   }
 }
 

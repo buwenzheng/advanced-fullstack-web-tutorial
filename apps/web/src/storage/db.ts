@@ -259,7 +259,7 @@ export async function saveSkillProgress(record: SkillProgressRecord): Promise<vo
 }
 
 export async function appendAttemptSummary(input: {
-  id: string;
+  id?: string;
   lessonId: string;
   stage: StageId;
   activityId: string;
@@ -272,8 +272,9 @@ export async function appendAttemptSummary(input: {
 }): Promise<AttemptSummaryRecord> {
   const db = await getLabDb();
   const createdAt = input.createdAt ?? Date.now();
+  const id = input.id ?? `att-${createdAt}-${Math.random().toString(36).slice(2, 7)}`;
   const record: AttemptSummaryRecord = {
-    id: input.id,
+    id,
     lessonId: input.lessonId,
     stage: input.stage,
     activityId: input.activityId,
@@ -290,6 +291,61 @@ export async function appendAttemptSummary(input: {
   await trackDirty(db, 'attempt_summary', record.id, createdAt);
   notifyChange();
   return record;
+}
+
+export async function completeLessonProgress(input: {
+  lessonId: string;
+  conceptId: string;
+  allActivityIds: string[];
+  existingProgress: LessonProgressRecord | undefined;
+  existingSkill: SkillProgressRecord | undefined;
+}): Promise<void> {
+  const now = Date.now();
+  const mergedIds = Array.from(
+    new Set([...(input.existingProgress?.completedActivities ?? []), ...input.allActivityIds]),
+  );
+  await saveLessonProgress(
+    {
+      lessonId: input.lessonId,
+      startedAt: input.existingProgress?.startedAt ?? now,
+      completedAt: input.existingProgress?.completedAt ?? now,
+      placedOutAt: input.existingProgress?.placedOutAt ?? null,
+      completedActivities: mergedIds,
+      lastActivityId: input.allActivityIds[input.allActivityIds.length - 1] ?? null,
+      confidence: input.existingProgress?.confidence ?? null,
+    },
+    now,
+  );
+  if (!input.existingSkill) {
+    const seeded = createSkillProgress(input.conceptId, now);
+    seeded.dueAt = now + 24 * 60 * 60 * 1000;
+    seeded.intervalIndex = 1;
+    await saveSkillProgress(seeded);
+  }
+}
+
+export async function recordActivityCompletion(input: {
+  lessonId: string;
+  existingProgress: LessonProgressRecord | undefined;
+  activityId: string;
+  confidence?: number | null;
+}): Promise<void> {
+  const now = Date.now();
+  const nextDone = Array.from(
+    new Set([...(input.existingProgress?.completedActivities ?? []), input.activityId]),
+  );
+  await saveLessonProgress(
+    {
+      lessonId: input.lessonId,
+      startedAt: input.existingProgress?.startedAt ?? now,
+      completedAt: input.existingProgress?.completedAt ?? null,
+      placedOutAt: input.existingProgress?.placedOutAt ?? null,
+      completedActivities: nextDone,
+      lastActivityId: input.activityId,
+      confidence: input.confidence ?? input.existingProgress?.confidence ?? null,
+    },
+    now,
+  );
 }
 
 export async function saveNoteMarkdown(
