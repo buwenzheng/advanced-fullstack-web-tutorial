@@ -10,6 +10,8 @@ import type {
   NoteSnapshot,
   SkillProgressRecord,
   StageId,
+  SyncEntity,
+  SyncEntityType,
 } from '@fullstack-lab/shared';
 
 export const DB_NAME = 'fullstack_lab_v1';
@@ -554,4 +556,204 @@ export async function importArchive(rawJson: string): Promise<ExportArchive> {
   await tx.done;
   notifyChange();
   return parsed;
+}
+
+const MAX_ENTITY_PAYLOAD_BYTES = 64 * 1024;
+const VALID_SYNC_TYPES = new Set<SyncEntityType>([
+  'progress',
+  'draft',
+  'review',
+  'note',
+  'adr',
+  'attempt_summary',
+]);
+
+export async function readDirtySyncBatch(maxBatch = 100): Promise<{
+  keys: string[];
+  entities: SyncEntity[];
+}> {
+  const db = await getLabDb();
+  const dirtyRec = await db.get('sync_meta', 'dirty_keys');
+  const rawKeys = Array.isArray(dirtyRec?.value) ? (dirtyRec.value as string[]) : [];
+  const slice = rawKeys.slice(0, maxBatch);
+  const entities: SyncEntity[] = [];
+  const keys: string[] = [];
+
+  for (const dirtyKey of slice) {
+    const sep = dirtyKey.indexOf(':');
+    if (sep <= 0) continue;
+    const entityType = dirtyKey.slice(0, sep) as SyncEntityType;
+    const entityId = dirtyKey.slice(sep + 1);
+    if (!VALID_SYNC_TYPES.has(entityType) || !entityId) continue;
+
+    let rawRecord: unknown;
+    let version = 1;
+    let updatedAt = Date.now();
+
+    if (entityType === 'progress') {
+      const r = await db.get('progress', entityId);
+      if (r) {
+        rawRecord = r;
+        version = r.version;
+        updatedAt = r.updatedAt;
+      }
+    } else if (entityType === 'draft') {
+      const r = await db.get('drafts', entityId);
+      if (r) {
+        rawRecord = r;
+        version = r.version;
+        updatedAt = r.updatedAt;
+      }
+    } else if (entityType === 'review') {
+      const r = await db.get('reviews', entityId);
+      if (r) {
+        rawRecord = r;
+        version = r.version;
+        updatedAt = r.updatedAt;
+      }
+    } else if (entityType === 'note') {
+      const r = await db.get('notes', entityId);
+      if (r) {
+        rawRecord = r;
+        version = r.version;
+        updatedAt = r.updatedAt;
+      }
+    } else if (entityType === 'adr') {
+      const r = await db.get('adrs', entityId);
+      if (r) {
+        rawRecord = r;
+        version = r.version;
+        updatedAt = r.updatedAt;
+      }
+    } else if (entityType === 'attempt_summary') {
+      const r = await db.get('attempts', entityId);
+      if (r) {
+        rawRecord = r;
+        version = 1;
+        updatedAt = r.createdAt;
+      }
+    }
+
+    if (!rawRecord) continue;
+    const payload = JSON.stringify(rawRecord);
+    if (payload.length > MAX_ENTITY_PAYLOAD_BYTES) continue;
+
+    keys.push(dirtyKey);
+    entities.push({
+      entityType,
+      entityId,
+      version,
+      updatedAt,
+      deleted: false,
+      payload,
+    });
+  }
+
+  return { keys, entities };
+}
+
+export async function clearDirtyKeys(clearedKeys: string[]): Promise<void> {
+  if (clearedKeys.length === 0) return;
+  const db = await getLabDb();
+  const clearedSet = new Set(clearedKeys);
+  const tx = db.transaction(['sync_meta'], 'readwrite');
+  const existing = await tx.objectStore('sync_meta').get('dirty_keys');
+  const list = Array.isArray(existing?.value) ? (existing.value as string[]) : [];
+  const remaining = list.filter((k) => !clearedSet.has(k));
+  await tx.objectStore('sync_meta').put({
+    key: 'dirty_keys',
+    value: remaining,
+    updatedAt: Date.now(),
+  });
+  await tx.done;
+}
+
+export async function applyRemoteSyncEntities(
+  entities: SyncEntity[],
+  serverTime: number,
+): Promise<number> {
+  const db = await getLabDb();
+  const tx = db.transaction(
+    ['progress', 'drafts', 'reviews', 'attempts', 'notes', 'adrs', 'sync_meta'],
+    'readwrite',
+  );
+  let applied = 0;
+
+  for (const item of entities) {
+    let parsedPayload: unknown;
+    try {
+      parsedPayload = JSON.parse(item.payload);
+    } catch {
+      continue;
+    }
+
+    const shouldApply = (localUpdatedAt: number | undefined, localVersion: number | undefined) =>
+      localUpdatedAt === undefined ||
+      item.updatedAt > localUpdatedAt ||
+      (item.updatedAt === localUpdatedAt && item.version > (localVersion ?? 0));
+
+    if (item.entityType === 'progress') {
+      const store = tx.objectStore('progress');
+      const local = await store.get(item.entityId);
+      if (shouldApply(local?.updatedAt, local?.version)) {
+        if (item.deleted) await store.delete(item.entityId);
+        else await store.put(parsedPayload as LessonProgressRecord);
+        applied += 1;
+      }
+    } else if (item.entityType === 'draft') {
+      const store = tx.objectStore('drafts');
+      const local = await store.get(item.entityId);
+      if (shouldApply(local?.updatedAt, local?.version)) {
+        if (item.deleted) await store.delete(item.entityId);
+        else await store.put(parsedPayload as CodeDraftRecord);
+        applied += 1;
+      }
+    } else if (item.entityType === 'review') {
+      const store = tx.objectStore('reviews');
+      const local = await store.get(item.entityId);
+      if (shouldApply(local?.updatedAt, local?.version)) {
+        if (item.deleted) await store.delete(item.entityId);
+        else await store.put(parsedPayload as SkillProgressRecord);
+        applied += 1;
+      }
+    } else if (item.entityType === 'note') {
+      const store = tx.objectStore('notes');
+      const local = await store.get(item.entityId);
+      if (shouldApply(local?.updatedAt, local?.version)) {
+        if (item.deleted) await store.delete(item.entityId);
+        else await store.put(parsedPayload as NoteRecord);
+        applied += 1;
+      }
+    } else if (item.entityType === 'adr') {
+      const store = tx.objectStore('adrs');
+      const local = await store.get(item.entityId);
+      if (shouldApply(local?.updatedAt, local?.version)) {
+        if (item.deleted) await store.delete(item.entityId);
+        else await store.put(parsedPayload as AdrRecord);
+        applied += 1;
+      }
+    } else if (item.entityType === 'attempt_summary') {
+      const store = tx.objectStore('attempts');
+      const local = await store.get(item.entityId);
+      if (!local && !item.deleted) {
+        await store.put(parsedPayload as AttemptSummaryRecord);
+        applied += 1;
+      }
+    }
+  }
+
+  const metaStore = tx.objectStore('sync_meta');
+  const prevPulled = await metaStore.get('last_pulled_at');
+  const prevTime = typeof prevPulled?.value === 'number' ? prevPulled.value : 0;
+  await metaStore.put({
+    key: 'last_pulled_at',
+    value: Math.max(prevTime, serverTime),
+    updatedAt: Date.now(),
+  });
+  await tx.done;
+
+  if (applied > 0) {
+    notifyChange();
+  }
+  return applied;
 }

@@ -4,6 +4,7 @@ import { isLessonDone } from '@fullstack-lab/shared/learning';
 import { LESSONS, STAGES } from '@/course/catalog';
 import { useLearningSnapshot } from '@/storage/hooks';
 import { updatePrefs, usePrefs } from '@/storage/prefs';
+import { getGitHubLoginUrl, logoutSync, syncNow, useSyncStatus } from '@/storage/sync-client';
 import { SearchBox } from '../components/SearchBox';
 
 const ObsidianExportModal = lazy(() =>
@@ -12,6 +13,7 @@ const ObsidianExportModal = lazy(() =>
 
 export function AppShell() {
   const prefs = usePrefs();
+  const syncState = useSyncStatus();
   const { snapshot } = useLearningSnapshot();
   const [vaultModalOpen, setVaultModalOpen] = useState(false);
 
@@ -77,6 +79,44 @@ export function AppShell() {
             >
               Obsidian / 备份
             </button>
+
+            {syncState.configured && (
+              <div className="flex items-center gap-1.5">
+                {syncState.user ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => void syncNow()}
+                      disabled={syncState.mode === 'syncing'}
+                      className="rounded-lg border border-success/60 bg-success-soft px-2.5 py-1 text-xs font-medium text-success disabled:opacity-50"
+                      title={`已登录 ${syncState.user.login}`}
+                    >
+                      {syncState.mode === 'syncing'
+                        ? '同步中...'
+                        : syncState.mode === 'offline-queued'
+                          ? `离线待同步 (${syncState.dirtyCount})`
+                          : `同步 (${syncState.user.login})`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void logoutSync()}
+                      className="rounded-lg border border-line px-2 py-1 text-xs text-muted hover:text-ink"
+                    >
+                      退出
+                    </button>
+                  </>
+                ) : (
+                  <a
+                    href={getGitHubLoginUrl() ?? '#'}
+                    className="rounded-lg border border-line bg-surface-elevated px-2.5 py-1 text-xs text-ink hover:border-accent"
+                  >
+                    {syncState.mode === 'offline-queued'
+                      ? `离线本地 (${syncState.dirtyCount} 待传)`
+                      : 'GitHub 云同步'}
+                  </a>
+                )}
+              </div>
+            )}
 
             <button
               type="button"

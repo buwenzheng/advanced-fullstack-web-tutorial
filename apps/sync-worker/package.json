@@ -1,0 +1,24 @@
+{
+  "name": "@fullstack-lab/sync-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler d1 migrations apply fullstack_lab_sync --remote && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply fullstack_lab_sync --local",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fullstack-lab/shared": "workspace:*",
+    "drizzle-orm": "^0.45.2",
+    "hono": "^4.12.14"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260405.1",
+    "drizzle-kit": "^0.31.10",
+    "sql.js-fts5": "^1.4.0",
+    "vitest": "^4.1.12"
+  }
+}

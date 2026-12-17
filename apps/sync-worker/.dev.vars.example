@@ -1,0 +1,6 @@
+# 本地 wrangler dev 使用，请复制为 .dev.vars 并填写真实凭据（严禁提交 .dev.vars）
+OWNER_GITHUB_ID=12345678
+GITHUB_CLIENT_ID=your_github_oauth_app_client_id
+GITHUB_CLIENT_SECRET=your_github_oauth_app_client_secret
+SESSION_SECRET=replace-with-at-least-32-random-bytes
+ALLOWED_ORIGIN=http://127.0.0.1:4173
