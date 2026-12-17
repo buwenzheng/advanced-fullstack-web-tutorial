@@ -128,7 +128,7 @@ test.describe('Phase 3 E2E 完整学习、沙箱、Obsidian 与无障碍闭环',
     await zipDownload.saveAs(zipPath);
     const zipStat = await fs.stat(zipPath);
     expect(zipStat.size).toBeGreaterThan(500);
-    await page.getByRole('button', { name: '关闭' }).click();
+    await page.getByRole('button', { name: '关闭', exact: true }).click();
 
     // 3. 验证第 1 课 CLI 沙箱与真实 JS Web Worker 执行（starter 失败 -> solution 通过）
     await page.goto('/#/learn/cli-shell-filesystem');
