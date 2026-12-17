@@ -6,9 +6,9 @@ import { python } from '@codemirror/lang-python';
 import { sql } from '@codemirror/lang-sql';
 import { bracketMatching, indentOnInput } from '@codemirror/language';
 import { Compartment, EditorState } from '@codemirror/state';
-import { oneDark } from '@codemirror/theme-one-dark';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { usePrefs } from '@/storage/prefs';
+import { oneDarkReadable } from './oneDarkReadable';
 
 export interface CodeEditorProps {
   value: string;
@@ -62,7 +62,7 @@ export function CodeEditorInner({
         autocompletion(),
         keymap.of([indentWithTab, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap]),
         langComp.of(langExtension(lang)),
-        themeComp.of(theme === 'dark' ? oneDark : []),
+        themeComp.of(theme === 'dark' ? oneDarkReadable : []),
         roComp.of(EditorState.readOnly.of(readOnly)),
         EditorView.contentAttributes.of({ 'aria-label': ariaLabel }),
         EditorView.updateListener.of((update) => {
@@ -107,7 +107,7 @@ export function CodeEditorInner({
     const view = viewRef.current;
     if (!view) return;
     view.dispatch({
-      effects: themeCompartmentRef.current.reconfigure(theme === 'dark' ? oneDark : []),
+      effects: themeCompartmentRef.current.reconfigure(theme === 'dark' ? oneDarkReadable : []),
     });
   }, [theme]);
 

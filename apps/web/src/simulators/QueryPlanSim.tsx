@@ -164,7 +164,13 @@ export default function QueryPlanSim({
             />
           </div>
 
-          <pre className="overflow-x-auto rounded bg-surface p-2 font-mono text-xs text-ink">
+          {/* 长 SQL 会横向滚动，需要进入 Tab 顺序，键盘用户才能左右查看。 */}
+          <pre
+            /* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- 可滚动区域需要键盘焦点 */
+            tabIndex={0}
+            aria-label="当前查询计划 SQL"
+            className="overflow-x-auto rounded bg-surface p-2 font-mono text-xs text-ink"
+          >
             {analysis.sqlPreview}
           </pre>
 

@@ -117,6 +117,9 @@ importers:
       '@fullstack-lab/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@lezer/highlight':
+        specifier: ^1.2.5
+        version: 1.2.5
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
