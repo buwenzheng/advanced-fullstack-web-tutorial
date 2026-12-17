@@ -43,6 +43,7 @@ export function RecallActivityView({
         rows={4}
         value={text}
         onChange={(e) => setText(e.target.value)}
+        aria-label="无提示自由回忆作答框"
         placeholder="用自己的大白话写出核心机制、它解决什么问题、以及什么时候绝不能用..."
         className="w-full rounded-xl border border-line bg-surface-elevated p-3 text-sm text-ink"
       />

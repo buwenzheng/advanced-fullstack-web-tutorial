@@ -18,17 +18,20 @@ export function ProjectPage() {
       </section>
 
       <div className="space-y-4">
-        {CAPSTONE.milestones.map((m) => (
-          <MilestoneCard
-            key={m.id}
-            milestone={m}
-            savedAdr={adrMap.get(m.id)}
-            onSave={async (draft) => {
-              await saveAdrRecord(draft);
-              pushToast(`已保存「${m.title}」的 ADR 与验收记录`, 'success');
-            }}
-          />
-        ))}
+        {CAPSTONE.milestones.map((m) => {
+          const saved = adrMap.get(m.id);
+          return (
+            <MilestoneCard
+              key={`${m.id}:${saved?.version ?? 0}`}
+              milestone={m}
+              savedAdr={saved}
+              onSave={async (draft) => {
+                await saveAdrRecord(draft);
+                pushToast(`已保存「${m.title}」的 ADR 与验收记录`, 'success');
+              }}
+            />
+          );
+        })}
       </div>
     </div>
   );
@@ -110,6 +113,7 @@ function MilestoneCard({
             type="text"
             value={chosen}
             onChange={(e) => setChosen(e.target.value)}
+            aria-label={`${milestone.title}：选择了什么方案`}
             placeholder="1. 我选择了什么方案？"
             className="w-full rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-ink"
           />
@@ -117,6 +121,7 @@ function MilestoneCard({
             type="text"
             value={tradeoffRejected}
             onChange={(e) => setTradeoffRejected(e.target.value)}
+            aria-label={`${milestone.title}：拒绝了什么替代方案`}
             placeholder={`2. ${milestone.adrPrompt.rejectedAlternativeHint}`}
             className="w-full rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-ink"
           />
@@ -124,6 +129,7 @@ function MilestoneCard({
             type="text"
             value={evolutionTrigger}
             onChange={(e) => setEvolutionTrigger(e.target.value)}
+            aria-label={`${milestone.title}：触发架构演进的边界条件`}
             placeholder={`3. ${milestone.adrPrompt.evolutionTriggerHint}`}
             className="w-full rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-ink"
           />
@@ -131,6 +137,7 @@ function MilestoneCard({
             rows={2}
             value={evidenceSummary}
             onChange={(e) => setEvidenceSummary(e.target.value)}
+            aria-label={`${milestone.title}：本地实操验证输出摘要`}
             placeholder="本地实操/验证输出摘要（导出 Obsidian 时自动归档）"
             className="w-full rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-ink"
           />

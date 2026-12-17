@@ -49,3 +49,9 @@ jobs:
 
       - name: Run workspace tests
         run: pnpm test
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium --only-shell
+
+      - name: Run Playwright E2E and Axe audit
+        run: pnpm e2e

@@ -301,27 +301,97 @@ export async function completeLessonProgress(input: {
   existingSkill: SkillProgressRecord | undefined;
 }): Promise<void> {
   const now = Date.now();
+  const db = await getLabDb();
+  const tx = db.transaction(['progress', 'reviews', 'sync_meta'], 'readwrite');
+  const dirtyExisting = await tx.objectStore('sync_meta').get('dirty_keys');
+  const dirtySet = new Set<string>(
+    Array.isArray(dirtyExisting?.value) ? (dirtyExisting.value as string[]) : [],
+  );
+
+  const prevProg = await tx.objectStore('progress').get(input.lessonId);
   const mergedIds = Array.from(
-    new Set([...(input.existingProgress?.completedActivities ?? []), ...input.allActivityIds]),
+    new Set([
+      ...(prevProg?.completedActivities ?? input.existingProgress?.completedActivities ?? []),
+      ...input.allActivityIds,
+    ]),
   );
-  await saveLessonProgress(
-    {
-      lessonId: input.lessonId,
-      startedAt: input.existingProgress?.startedAt ?? now,
-      completedAt: input.existingProgress?.completedAt ?? now,
-      placedOutAt: input.existingProgress?.placedOutAt ?? null,
-      completedActivities: mergedIds,
-      lastActivityId: input.allActivityIds[input.allActivityIds.length - 1] ?? null,
-      confidence: input.existingProgress?.confidence ?? null,
-    },
-    now,
-  );
-  if (!input.existingSkill) {
+  const nextProg: LessonProgressRecord = {
+    lessonId: input.lessonId,
+    startedAt: prevProg?.startedAt ?? input.existingProgress?.startedAt ?? now,
+    completedAt: prevProg?.completedAt ?? input.existingProgress?.completedAt ?? now,
+    placedOutAt: prevProg?.placedOutAt ?? input.existingProgress?.placedOutAt ?? null,
+    completedActivities: mergedIds,
+    lastActivityId: input.allActivityIds[input.allActivityIds.length - 1] ?? null,
+    confidence: prevProg?.confidence ?? input.existingProgress?.confidence ?? null,
+    version: (prevProg?.version ?? 0) + 1,
+    updatedAt: now,
+  };
+  await tx.objectStore('progress').put(nextProg);
+  dirtySet.add(`progress:${input.lessonId}`);
+
+  const prevSkill = input.existingSkill ?? (await tx.objectStore('reviews').get(input.conceptId));
+  if (!prevSkill) {
     const seeded = createSkillProgress(input.conceptId, now);
     seeded.dueAt = now + 24 * 60 * 60 * 1000;
     seeded.intervalIndex = 1;
-    await saveSkillProgress(seeded);
+    await tx.objectStore('reviews').put(seeded);
+    dirtySet.add(`review:${input.conceptId}`);
   }
+
+  await tx.objectStore('sync_meta').put({
+    key: 'dirty_keys',
+    value: Array.from(dirtySet),
+    updatedAt: now,
+  });
+  await tx.done;
+  notifyChange();
+}
+
+export async function recordReviewDecision(input: {
+  nextSkill: SkillProgressRecord;
+  lessonId: string;
+  stage: StageId;
+  activityId: string;
+  outcome: 'correct' | 'wrong';
+  isSecurityRelated?: boolean;
+  createdAt?: number;
+}): Promise<void> {
+  const createdAt = input.createdAt ?? Date.now();
+  const db = await getLabDb();
+  const tx = db.transaction(['reviews', 'attempts', 'sync_meta'], 'readwrite');
+  const dirtyExisting = await tx.objectStore('sync_meta').get('dirty_keys');
+  const dirtySet = new Set<string>(
+    Array.isArray(dirtyExisting?.value) ? (dirtyExisting.value as string[]) : [],
+  );
+
+  await tx.objectStore('reviews').put(input.nextSkill);
+  dirtySet.add(`review:${input.nextSkill.skillId}`);
+
+  const attemptId = `att-${createdAt}-${Math.random().toString(36).slice(2, 7)}`;
+  const attempt: AttemptSummaryRecord = {
+    id: attemptId,
+    lessonId: input.lessonId,
+    stage: input.stage,
+    activityId: input.activityId,
+    kind: 'review',
+    outcome: input.outcome,
+    confidence: null,
+    ...(input.isSecurityRelated !== undefined
+      ? { isSecurityRelated: input.isSecurityRelated }
+      : {}),
+    source: 'review',
+    createdAt,
+  };
+  await tx.objectStore('attempts').put(attempt);
+  dirtySet.add(`attempt_summary:${attemptId}`);
+
+  await tx.objectStore('sync_meta').put({
+    key: 'dirty_keys',
+    value: Array.from(dirtySet),
+    updatedAt: createdAt,
+  });
+  await tx.done;
+  notifyChange();
 }
 
 export async function recordActivityCompletion(input: {
@@ -331,21 +401,41 @@ export async function recordActivityCompletion(input: {
   confidence?: number | null;
 }): Promise<void> {
   const now = Date.now();
+  const db = await getLabDb();
+  const tx = db.transaction(['progress', 'sync_meta'], 'readwrite');
+  const prevProg = await tx.objectStore('progress').get(input.lessonId);
   const nextDone = Array.from(
-    new Set([...(input.existingProgress?.completedActivities ?? []), input.activityId]),
+    new Set([
+      ...(prevProg?.completedActivities ?? input.existingProgress?.completedActivities ?? []),
+      input.activityId,
+    ]),
   );
-  await saveLessonProgress(
-    {
-      lessonId: input.lessonId,
-      startedAt: input.existingProgress?.startedAt ?? now,
-      completedAt: input.existingProgress?.completedAt ?? null,
-      placedOutAt: input.existingProgress?.placedOutAt ?? null,
-      completedActivities: nextDone,
-      lastActivityId: input.activityId,
-      confidence: input.confidence ?? input.existingProgress?.confidence ?? null,
-    },
-    now,
+  const nextProg: LessonProgressRecord = {
+    lessonId: input.lessonId,
+    startedAt: prevProg?.startedAt ?? input.existingProgress?.startedAt ?? now,
+    completedAt: prevProg?.completedAt ?? input.existingProgress?.completedAt ?? null,
+    placedOutAt: prevProg?.placedOutAt ?? input.existingProgress?.placedOutAt ?? null,
+    completedActivities: nextDone,
+    lastActivityId: input.activityId,
+    confidence:
+      input.confidence ?? prevProg?.confidence ?? input.existingProgress?.confidence ?? null,
+    version: (prevProg?.version ?? 0) + 1,
+    updatedAt: now,
+  };
+  await tx.objectStore('progress').put(nextProg);
+
+  const dirtyExisting = await tx.objectStore('sync_meta').get('dirty_keys');
+  const dirtySet = new Set<string>(
+    Array.isArray(dirtyExisting?.value) ? (dirtyExisting.value as string[]) : [],
   );
+  dirtySet.add(`progress:${input.lessonId}`);
+  await tx.objectStore('sync_meta').put({
+    key: 'dirty_keys',
+    value: Array.from(dirtySet),
+    updatedAt: now,
+  });
+  await tx.done;
+  notifyChange();
 }
 
 export async function saveNoteMarkdown(

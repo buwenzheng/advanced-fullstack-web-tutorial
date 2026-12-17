@@ -22,11 +22,14 @@
     "lesson:new": "tsx tools/new-lesson.ts",
     "validate:lesson": "tsx tools/validate-lesson.ts",
     "validate:all": "tsx tools/validate-all.ts",
-    "budget": "tsx tools/bundle-budget.ts"
+    "budget": "tsx tools/bundle-budget.ts",
+    "e2e": "pnpm build && playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.0",
     "@fullstack-lab/shared": "workspace:*",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.18.0",
     "@types/sql.js": "^1.16.1",
     "eslint": "^9.39.0",

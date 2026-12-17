@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { applyReview, buildReviewQueue } from '@fullstack-lab/shared/learning';
 import type { LessonBody, RecallQuality } from '@fullstack-lab/shared';
 import { LESSONS, loadLessonBody, STAGE_MAP } from '@/course/catalog';
-import { appendAttemptSummary, saveSkillProgress } from '@/storage/db';
+import { recordReviewDecision } from '@/storage/db';
 import { useLearningSnapshot, useNow } from '@/storage/hooks';
 import { useToast } from '../components/toast-context';
 import { AuditActivityView } from '../learn/activities/AuditActivityView';
@@ -28,16 +28,13 @@ async function persistReviewDecision(input: {
 }) {
   const scoreAt = Date.now();
   const nextSkill = applyReview(input.skill, input.quality, scoreAt);
-  await saveSkillProgress(nextSkill);
-  await appendAttemptSummary({
+  await recordReviewDecision({
+    nextSkill,
     lessonId: input.lessonId,
     stage: input.stage,
     activityId: input.activityId,
-    kind: 'review',
     outcome: input.quality >= 2 ? 'correct' : 'wrong',
-    confidence: null,
     ...(input.isSecurityFocus ? { isSecurityRelated: true } : {}),
-    source: 'review',
     createdAt: scoreAt,
   });
 }

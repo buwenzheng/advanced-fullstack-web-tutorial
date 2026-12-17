@@ -351,6 +351,7 @@ export function LessonRoom({
           rows={5}
           value={noteText}
           onChange={(e) => setNoteText(e.target.value)}
+          aria-label="Obsidian 随堂笔记编辑框"
           placeholder="记录你的核心直觉、踩坑总结或判断边界，导出 Obsidian 时将自动带上 Frontmatter 与 [[wikilinks]]..."
           className="mt-3 w-full rounded-xl border border-line bg-surface-elevated p-3 font-mono text-xs text-ink"
         />

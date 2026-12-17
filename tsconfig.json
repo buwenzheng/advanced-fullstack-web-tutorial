@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["content/**/*.ts", "tools/**/*.ts", "*.config.ts", "*.config.js"]
+  "include": ["content/**/*.ts", "tools/**/*.ts", "e2e/**/*.ts", "*.config.ts", "*.config.js"]
 }

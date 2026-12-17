@@ -39,6 +39,7 @@ function BlueprintOnlyNote({
         rows={4}
         value={noteText}
         onChange={(e) => setNoteText(e.target.value)}
+        aria-label="课程预习笔记编辑框"
         placeholder="可提前记录个人预习思考..."
         className="mt-3 w-full rounded-xl border border-line bg-surface-elevated p-3 font-mono text-xs text-ink"
       />
@@ -50,7 +51,7 @@ export function LearnPage() {
   const { lessonId } = useParams();
   const summary = lessonId ? LESSON_MAP.get(lessonId) : undefined;
   const stage = summary ? STAGE_MAP.get(summary.stage) : undefined;
-  const { snapshot } = useLearningSnapshot();
+  const { snapshot, loading: snapshotLoading } = useLearningSnapshot();
   const { pushToast } = useToast();
 
   const [loaded, setLoaded] = useState<{ id: string; body: LessonBody | null } | null>(null);
@@ -80,7 +81,7 @@ export function LearnPage() {
     );
   }
 
-  const loadingBody = loaded?.id !== summary.id;
+  const loadingBody = loaded?.id !== summary.id || snapshotLoading;
   const body = loaded?.id === summary.id ? loaded.body : null;
   const progressMap = new Map(snapshot.progress.map((p) => [p.lessonId, p]));
   const progress = progressMap.get(summary.id);

@@ -380,6 +380,9 @@ export const SIMULATOR_REGISTRY_MAP = new Map<SimulatorId, SimulatorRegistryEntr
 export const SIMULATOR_COMPONENTS: Partial<
   Record<SimulatorId, LazyExoticComponent<ComponentType<SimulatorProps>>>
 > = {
-  // 示例占位格式：'git-dag': lazy(() => import('./GitDagSim'))
+  'cli-shell-sandbox': lazy(() => import('./CliShellSandboxSim')),
+  'dsa-visualizer': lazy(() => import('./DsaVisualizerSim')),
+  'query-plan': lazy(() => import('./QueryPlanSim')),
+  'security-sandbox': lazy(() => import('./SecuritySandboxSim')),
 };
 export { lazy };
