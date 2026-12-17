@@ -102,6 +102,9 @@ function main(): void {
     throw new Error(`毕业项目里程碑必须为 8 个，实际 ${CAPSTONE.milestones.length}`);
   }
   for (const m of CAPSTONE.milestones) {
+    if (!m.localScaffoldNote) {
+      throw new Error(`里程碑 ${m.id} 缺少 localScaffoldNote`);
+    }
     for (const lid of m.lessons) {
       if (!lessonIds.has(lid)) {
         throw new Error(`里程碑 ${m.id} 引用了不存在的课程: ${lid}`);

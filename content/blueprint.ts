@@ -1516,7 +1516,8 @@ export const CAPSTONE: CapstoneProject = {
         rejectedAlternativeHint: '为什么不把配置硬编码或使用通配符 CORS？',
         evolutionTriggerHint: '什么情况下需要把开发代理升级为统一反向代理网关？',
       },
-      localScaffoldNote: '包含本地 Git pre-commit 防密钥钩子脚本与自检命令清单。',
+      localScaffoldNote:
+        '下载 M1 说明与 pre-commit 示例：Git 钩子拦截 .env/私钥，并用本地命令自检 CORS 与密钥扫描。模板不含真实密钥。',
     },
     {
       id: 'm2-frontend-streaming',
@@ -1541,6 +1542,8 @@ export const CAPSTONE: CapstoneProject = {
         rejectedAlternativeHint: '为什么回答流式输出不直接上全双工 WebSocket 或整页 SSR？',
         evolutionTriggerHint: '出现哪类实时协同需求时再引入 WebSocket？',
       },
+      localScaffoldNote:
+        '下载 M2 说明：用 AbortController 自检搜索竞态，并按清单验证 SSE 中断重试。模板不含服务端私密凭证。',
     },
     {
       id: 'm3-dsa-engine',
@@ -1564,6 +1567,8 @@ export const CAPSTONE: CapstoneProject = {
         rejectedAlternativeHint: '为什么初期选进程内 LRU+滑窗而不是立刻上分布式集群缓存？',
         evolutionTriggerHint: '单机缓存命中率或内存到达什么阈值时切换外置 Redis？',
       },
+      localScaffoldNote:
+        '下载 M3 说明：本地核对 LRU 容量上限、Trie 前缀补全与滑动窗口限流的自检步骤。',
     },
     {
       id: 'm4-storage-search-cache',
@@ -1590,6 +1595,8 @@ export const CAPSTONE: CapstoneProject = {
         rejectedAlternativeHint: '为什么初期先用关系库 FTS 而不独立维护 Elasticsearch 集群？',
         evolutionTriggerHint: '文档规模或聚合查询延迟超过多少时引入专用搜索引擎或读写分离？',
       },
+      localScaffoldNote:
+        '下载 M4 说明：本地 SQLite 外键、EXPLAIN、FTS5 与 Cache-Aside 自检命令清单。',
     },
     {
       id: 'm5-reliable-secure-api',
@@ -1622,6 +1629,8 @@ export const CAPSTONE: CapstoneProject = {
         rejectedAlternativeHint: '为什么在需要主动踢下线时不用纯无状态长效 JWT？',
         evolutionTriggerHint: '多服务扩展或移动端接入时如何演进网关统一鉴权？',
       },
+      localScaffoldNote:
+        '下载 M5 说明：鉴权、BOLA、上传/Webhook 与注入防护的本地回归清单。只含防御验收，不含攻击步骤。',
     },
     {
       id: 'm6-observability-devops',
@@ -1646,7 +1655,8 @@ export const CAPSTONE: CapstoneProject = {
         rejectedAlternativeHint: '为什么不在容器内同时塞入应用与数据库或跳过非 root 约束？',
         evolutionTriggerHint: 'P99 尾延迟或告警噪音到达什么标准时拆分独立采集链路？',
       },
-      localScaffoldNote: '提供本地可运行的 Dockerfile、nginx.conf 模板与 CI 检查清单。',
+      localScaffoldNote:
+        '下载 M6 说明、非 root Dockerfile 与 Nginx 反代模板，以及 CI 门禁自检清单。模板使用占位符，不含真实证书或密钥。',
     },
     {
       id: 'm7-distributed-scale',
@@ -1671,6 +1681,8 @@ export const CAPSTONE: CapstoneProject = {
         rejectedAlternativeHint: '为什么不一步到位拆分成十几个独立微服务并上两阶段提交？',
         evolutionTriggerHint: '哪几个模块的团队规模或独立扩容需求会触发第一次服务拆分？',
       },
+      localScaffoldNote:
+        '下载 M7 说明：无状态扩容、限流熔断、主从延迟与 Outbox 幂等的本地验收步骤。',
     },
     {
       id: 'm8-rag-agent-mcp',
@@ -1702,6 +1714,8 @@ export const CAPSTONE: CapstoneProject = {
         rejectedAlternativeHint: '为什么不用微调代替动态知识库，也不允许 Agent 无审批执行写操作？',
         evolutionTriggerHint: '模型延迟、幻觉率或红队通过率达到何种阈值时触发路由切换或重排升级？',
       },
+      localScaffoldNote:
+        '下载 M8 说明：检索前 ACL、引用拒答、工具身份绑定、ReAct 熔断、HITL 与 CI 评测门禁清单。不含真实模型密钥。',
     },
   ],
 };

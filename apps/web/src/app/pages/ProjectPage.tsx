@@ -5,6 +5,31 @@ import { saveAdrRecord } from '@/storage/db';
 import { useLearningSnapshot } from '@/storage/hooks';
 import { useToast } from '../components/toast-context';
 
+const SCAFFOLD_DOWNLOADS: Record<string, { label: string; href: string }[]> = {
+  'm1-foundation-network': [
+    { label: '下载 M1 说明', href: './scaffolds/m1-foundation-network.md' },
+    { label: '下载 pre-commit 示例', href: './scaffolds/m1-pre-commit.sample' },
+  ],
+  'm2-frontend-streaming': [
+    { label: '下载 M2 说明', href: './scaffolds/m2-frontend-streaming.md' },
+  ],
+  'm3-dsa-engine': [{ label: '下载 M3 说明', href: './scaffolds/m3-dsa-engine.md' }],
+  'm4-storage-search-cache': [
+    { label: '下载 M4 说明', href: './scaffolds/m4-storage-search-cache.md' },
+  ],
+  'm5-reliable-secure-api': [
+    { label: '下载 M5 说明', href: './scaffolds/m5-reliable-secure-api.md' },
+  ],
+  'm6-observability-devops': [
+    { label: '下载 M6 说明', href: './scaffolds/m6-observability-devops.md' },
+    { label: '下载 Dockerfile 模板', href: './scaffolds/m6-Dockerfile.sample' },
+    { label: '下载 Nginx 模板', href: './scaffolds/m6-nginx.conf.sample' },
+    { label: '下载 CI 清单', href: './scaffolds/m6-ci-checklist.md' },
+  ],
+  'm7-distributed-scale': [{ label: '下载 M7 说明', href: './scaffolds/m7-distributed-scale.md' }],
+  'm8-rag-agent-mcp': [{ label: '下载 M8 说明', href: './scaffolds/m8-rag-agent-mcp.md' }],
+};
+
 export function ProjectPage() {
   const { snapshot } = useLearningSnapshot();
   const { pushToast } = useToast();
@@ -15,6 +40,22 @@ export function ProjectPage() {
       <section className="rounded-2xl border border-line bg-surface p-6">
         <h1 className="text-2xl font-bold text-ink">{CAPSTONE.title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">{CAPSTONE.summary}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a
+            href="./scaffolds/README.md"
+            download
+            className="rounded-lg border border-accent px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent-soft"
+          >
+            下载脚手架总说明
+          </a>
+          <a
+            href="./scaffolds/adr-template.md"
+            download
+            className="rounded-lg border border-accent px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent-soft"
+          >
+            下载 3 行 ADR 模板
+          </a>
+        </div>
       </section>
 
       <div className="space-y-4">
@@ -72,6 +113,20 @@ function MilestoneCard({
       {milestone.localScaffoldNote && (
         <div className="mt-2 rounded-lg bg-warn-soft px-3 py-1.5 text-xs text-warn">
           本地实操脚手架：{milestone.localScaffoldNote}
+        </div>
+      )}
+      {(SCAFFOLD_DOWNLOADS[milestone.id] ?? []).length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {(SCAFFOLD_DOWNLOADS[milestone.id] ?? []).map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              download
+              className="rounded-lg border border-line bg-surface-elevated px-2.5 py-1 text-xs text-ink hover:border-accent hover:text-accent"
+            >
+              {item.label}
+            </a>
+          ))}
         </div>
       )}
 

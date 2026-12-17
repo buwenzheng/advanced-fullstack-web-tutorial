@@ -1,0 +1,17 @@
+#!/bin/sh
+# Sample pre-commit hook. Copy to .git/hooks/pre-commit and chmod +x.
+# This sample rejects common secret filenames. It does not contain real secrets.
+
+blocked=$(git diff --cached --name-only | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|id_rsa$|id_ed25519$' || true)
+if [ -n "$blocked" ]; then
+  echo "pre-commit: refused to commit secret-like files:"
+  echo "$blocked"
+  exit 1
+fi
+
+if git diff --cached | grep -E 'BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY' >/dev/null; then
+  echo "pre-commit: refused private key material in staged diff"
+  exit 1
+fi
+
+exit 0

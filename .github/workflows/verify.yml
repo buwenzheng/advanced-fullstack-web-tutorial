@@ -8,7 +8,7 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
 
     steps:
       - name: Checkout repository
@@ -49,8 +49,11 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Validate authored lessons
-        run: pnpm validate:all
+      - name: Validate all 108 lessons
+        run: pnpm validate:all -- --require-all
+
+      - name: Inspect lesson loaders and simulators
+        run: pnpm inspect:loaders
 
       - name: Run workspace tests
         run: pnpm test
