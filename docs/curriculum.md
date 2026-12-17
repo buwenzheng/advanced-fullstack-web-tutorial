@@ -3,6 +3,7 @@
 > **对标参考**：综合 **MIT Missing Semester**（工程工具与排障）、**The Odin Project / Full Stack Open**（现代全栈、TS、测试、CI/CD 与容器）、**Boot.dev / CS50W**（网络、后端与 SQL 实战）、**NeetCode**（数据结构与算法核心模式）、**System Design Primer / DDIA**（数据库内核与分布式高可用）、**OWASP Top 10 / API Security Top 10 / LLM Top 10 (2025–2026)**（全栈与 AI 安全攻防）以及 **AI Engineer Roadmap**（高级 RAG、Agents、MCP 与 Evals）。
 >
 > **核心铁律**：
+>
 > 1. **一课一核心机制**：绝不把多个重磅概念硬塞进同一节课，零基础学得透才是最快路径。
 > 2. **零纯文字水课**：每节课必须包含至少 **1 个强动手环节**（编码 / SQL / 交互模拟 / Diff 排雷 / AI 方案审校 / 故障诊断之一）。
 > 3. **四大能力贯穿**：工程判断力、架构权衡能力、系统工程能力与全链路安全工程（Security by Design）从第 1 课起贯穿全部 13 个阶段。
@@ -33,6 +34,7 @@
 ## 二、学习路线减负与防劝退机制
 
 面对 13 个阶段 108 节课的完整体量，为兼顾“零基础循序渐进”与“已有部分基础者的学习效率”，课程结构采用**软前置 + 专题视角**：
+
 - **多专题路径视图**：支持在“完整全栈 AI 主线”之外按专题筛选学习（如 **安全攻防专题 / 系统架构专题 / AI 工程专题**），并可视化前置依赖树。前置概念作为**软推荐提示**（跨阶段跳转时仅提示缺少的前置认知点，不硬性锁死进度）。
 - **阶段入门摸底卡（Placement Check）**：每个阶段入口提供 3–5 道核心判断/排障测试题；若已掌握该阶段基础，可一键将对应基础课标记为“已通过并直接纳入隔天交错复习队列”，直接推进到薄弱或高阶课时。
 
@@ -40,28 +42,29 @@
 
 ## 三、全局学习路径与阶段总览
 
-| 阶段 | 阶段 ID | 课时数 | 主要实操载体 | 核心对标基准 |
-| --- | --- | --- | --- | --- |
-| 1 · 工程工具与计算机基石 | `dev-foundations` | 7 | 虚拟 CLI/Git 沙箱、Diff、排障 | MIT Missing Semester / TOP |
-| 2 · 网络协议与加密通信 | `network-http` | 7 | 网络/TLS/HTTP/CORS 模拟器、编码 | Boot.dev / Roadmap.sh |
-| 3 · 前端深化与全栈边界 | `frontend-fullstack-bridge` | 7 | JS/TS 编码、事件循环/竞态模拟器、Diff | Full Stack Open / CS50W |
-| 4 · 数据结构实战基础 | `dsa-foundations` | 8 | Python/JS 双语编码、算法推演器 | Boot.dev / NeetCode |
-| 5 · 核心算法与工程应用 | `dsa-algorithms` | 10 | Python/JS 双语编码、算法推演器 | NeetCode 150 |
-| 6 · 数据库核心与存储引擎 | `databases-storage` | 10 | 真实 SQLite 沙箱、索引/Redis/锁模拟器、Audit | SQL / DDIA |
-| 7 · 后端接口、并发与测试 | `backend-engineering` | 13 | Python/JS 双语编码、Diff/Audit/故障诊断 | Full Stack Open / OWASP API Top 10 |
-| 8 · 全栈安全攻防与威胁建模 | `appsec-defense` | 10 | 安全攻防演练台、Diff 补漏、编码/SQL | OWASP Top 10 / AppSec |
-| 9 · 可观测性与容器化运维 | `ops-observability-devops` | 6 | 日志追踪排障、CLI/配置 Diff、Audit | Roadmap.sh DevOps |
-| 10 · 分布式与高可用架构 | `system-architecture` | 7 | 故障注入压测器、双语编码、Audit | System Design Primer / DDIA |
-| 11 · AI 编程协作与工程护栏 | `ai-coding` | 6 | Diff 审查、AI 方案审校、护栏编码 | AI Engineering Practice |
-| 12 · 大模型应用与高级 RAG | `llm-rag-engineering` | 9 | RAG/混合检索模拟器、安全与评估编码、Audit | AI Engineer / OWASP LLM |
-| 13 · Agents、MCP 与生产级 Evals | `ai-agents-evals` | 8 | Agent/MCP 模拟器、红队攻防、Evals 编码 | AI Engineer / OWASP LLM |
-| **合计** | **13 个阶段** | **108 课** | **全课强制实操闭环（无纯选择题水课）** | **+ 8 个 ADR 里程碑项目** |
+| 阶段                            | 阶段 ID                     | 课时数     | 主要实操载体                                 | 核心对标基准                       |
+| ------------------------------- | --------------------------- | ---------- | -------------------------------------------- | ---------------------------------- |
+| 1 · 工程工具与计算机基石        | `dev-foundations`           | 7          | 虚拟 CLI/Git 沙箱、Diff、排障                | MIT Missing Semester / TOP         |
+| 2 · 网络协议与加密通信          | `network-http`              | 7          | 网络/TLS/HTTP/CORS 模拟器、编码              | Boot.dev / Roadmap.sh              |
+| 3 · 前端深化与全栈边界          | `frontend-fullstack-bridge` | 7          | JS/TS 编码、事件循环/竞态模拟器、Diff        | Full Stack Open / CS50W            |
+| 4 · 数据结构实战基础            | `dsa-foundations`           | 8          | Python/JS 双语编码、算法推演器               | Boot.dev / NeetCode                |
+| 5 · 核心算法与工程应用          | `dsa-algorithms`            | 10         | Python/JS 双语编码、算法推演器               | NeetCode 150                       |
+| 6 · 数据库核心与存储引擎        | `databases-storage`         | 10         | 真实 SQLite 沙箱、索引/Redis/锁模拟器、Audit | SQL / DDIA                         |
+| 7 · 后端接口、并发与测试        | `backend-engineering`       | 13         | Python/JS 双语编码、Diff/Audit/故障诊断      | Full Stack Open / OWASP API Top 10 |
+| 8 · 全栈安全攻防与威胁建模      | `appsec-defense`            | 10         | 安全攻防演练台、Diff 补漏、编码/SQL          | OWASP Top 10 / AppSec              |
+| 9 · 可观测性与容器化运维        | `ops-observability-devops`  | 6          | 日志追踪排障、CLI/配置 Diff、Audit           | Roadmap.sh DevOps                  |
+| 10 · 分布式与高可用架构         | `system-architecture`       | 7          | 故障注入压测器、双语编码、Audit              | System Design Primer / DDIA        |
+| 11 · AI 编程协作与工程护栏      | `ai-coding`                 | 6          | Diff 审查、AI 方案审校、护栏编码             | AI Engineering Practice            |
+| 12 · 大模型应用与高级 RAG       | `llm-rag-engineering`       | 9          | RAG/混合检索模拟器、安全与评估编码、Audit    | AI Engineer / OWASP LLM            |
+| 13 · Agents、MCP 与生产级 Evals | `ai-agents-evals`           | 8          | Agent/MCP 模拟器、红队攻防、Evals 编码       | AI Engineer / OWASP LLM            |
+| **合计**                        | **13 个阶段**               | **108 课** | **全课强制实操闭环（无纯选择题水课）**       | **+ 8 个 ADR 里程碑项目**          |
 
 ---
 
 ## 四、分阶段课程详表（每课严格聚焦 1 个核心机制）
 
 ### 阶段一 · 工程工具与计算机基石（`dev-foundations` · 7 课）
+
 1. `cli-shell-filesystem` — **命令行、路径、权限与环境变量**：不用鼠标也能掌控文件、权限掩码、管道重定向与 `PATH`
 2. `git-internals-branching` — **Git 快照机制与分支指针**：为什么切分支只要一瞬间？（提交对象、树与 `HEAD`）
 3. `git-collab-rescue` — **Git 多人协作与救火**：`merge` vs `rebase`、冲突解决与 `reflog` / `bisect` 二分抓 bug 提交
@@ -71,6 +74,7 @@
 7. `debugging-profiling-mindset` — **系统化排障思维**：二分缩小故障面、最小可复现案例（MRE）与读懂堆栈报错
 
 ### 阶段二 · 网络协议与加密通信（`network-http` · 7 课）
+
 8. `what-is-backend` — **后端到底在干嘛？从熟悉的 `fetch()` 说起**：前端 F12 可篡改边界与餐厅前厅后厨模型
 9. `dns-tcp-ip` — **从网址到服务器连接**：DNS 解析、IP 与端口、TCP 三次握手、重传直觉与 DNS 劫持风险
 10. `crypto-engineering-basics` — **【安全】工程密码学直觉**：彻底分清编码（Base64）、哈希（SHA-256 vs 慢哈希）、对称加密（AES-GCM）与非对称数字签名
@@ -80,6 +84,7 @@
 14. `cors-browser-security` — **【安全】CORS、同源保安与浏览器安全基线**：`OPTIONS` 预检、禁止 `Allow-Origin: *` 配凭证、开发代理绕行原理
 
 ### 阶段三 · 前端深化与全栈边界（`frontend-fullstack-bridge` · 7 课）
+
 15. `ts-contract-schema` — **TypeScript 与运行时 Schema 校验**：为什么静态类型防不住线上的脏 JSON？（Zod / Pydantic 双向契约）
 16. `async-event-loop` — **事件循环与异步防阻塞**：调用栈、宏任务与微任务，为什么同步大循环会卡死页面和 Node 服务
 17. `frontend-race-state` — **前端请求竞态与状态机**：快速连敲搜索时旧响应覆盖新结果怎么办？（`AbortController` 与请求版本号）
@@ -89,6 +94,7 @@
 21. `web-perf-a11y` — **浏览器渲染管线、首屏性能与无障碍（a11y）**：关键渲染路径、资源加载与键盘/语义化底线
 
 ### 阶段四 · 数据结构实战基础（`dsa-foundations` · 8 课）
+
 22. `bigo-complexity` — **Big-O 时间与空间复杂度**：为什么本地 10 条秒开，线上 10 万条触发超时与算法复杂度 DoS？
 23. `arrays-two-pointers` — **连续内存、动态数组与双指针**：内存连续性、对撞指针与快慢指针原地去重
 24. `hash-map-set` — **哈希表与集合（`dict` / `set`）**：哈希函数、冲突处理直觉与 $O(1)$ 查重（含哈希碰撞攻击注意）
@@ -99,6 +105,7 @@
 29. `trie-prefix-tree` — **前缀树（Trie）**：搜索框自动补全、API 路由前缀树与敏感词高速过滤
 
 ### 阶段五 · 核心算法与工程应用（`dsa-algorithms` · 10 课）
+
 30. `binary-search-bounds` — **二分查找与答案二分**：左右边界闭区间不变量，以及“对答案二分”规划限流/分片阈值
 31. `recursion-backtracking` — **递归与回溯剪枝**：递归树模型、状态恢复与防止深层递归爆栈 / ReDoS 回溯陷阱
 32. `sorting-stability` — **快排、归并排序与稳定性**：分治思想、最坏退化防范，以及多条件排序为什么必须稳定
@@ -111,6 +118,7 @@
 39. `dp-memoization-state` — **动态规划入门**：当贪心翻车时，如何拆出重叠子问题、记忆化搜索与一维状态转移
 
 ### 阶段六 · 数据库核心与存储引擎（`databases-storage` · 10 课）
+
 40. `why-database-modeling` — **告别 JSON 文件：关系数据建模**：1:1、1:N、M:N 拆表与范式/适度反范式权衡
 41. `constraints-and-keys` — **主键、外键与约束防线**：`NOT NULL`、`UNIQUE`、`CHECK` 与外键级联如何兜底数据一致性
 42. `sql-select-aggregation` — **SQL 查询、过滤与分组统计**：`WHERE` vs `HAVING`、`COUNT(*)` vs `COUNT(col)` 与 `NULL` 陷阱（SQLite 实战）
@@ -123,6 +131,7 @@
 49. `redis-caching-patterns` — **Redis 缓存工程模式**：Cache-Aside 失效顺序、缓存穿透（布隆/空值）、击穿与雪崩防护
 
 ### 阶段七 · 后端接口、并发与测试（`backend-engineering` · 13 课）
+
 50. `concurrency-models-pools` — **进程、线程、协程与连接池原理**：CPU 密集 vs I/O 密集任务分工、Python GIL/`asyncio` 边界，以及为什么连接池打满会让全站假死
 51. `rest-pagination-validation` — **RESTful 设计、DTO 与分页演进**：资源规范、Offset 深分页灾难、游标分页与防 Mass Assignment 批量赋值（API3）
 52. `api-protocols-evolution` — **【判断力】API 协议选型与向后兼容演进**：REST vs GraphQL（防深度查询/N+1 攻击）vs gRPC 选型，以及不破坏旧客户端的契约升级规则
@@ -138,6 +147,7 @@
 62. `testing-pyramid-tdd` — **后端自动化测试金字塔**：单元测试、Fake/Mock 边界、数据库集成测试、API 契约测试与越权安全回归用例
 
 ### 阶段八 · 全栈安全攻防与威胁建模（`appsec-defense` · 10 课）
+
 > 对标 **OWASP Top 10 & API Security Top 10**，独立成章拆透每一种主流攻击路径、代码级修补与数据合规防线。
 
 63. `threat-modeling-stride` — **威胁建模（STRIDE）与信任边界**：写代码前先画数据流图——哪里跨越了信任边界？谁能伪造或越权？
@@ -152,6 +162,7 @@
 72. `security-audit-incident` — **安全审计流与线上应急止血**：不可篡改审计日志、密钥紧急轮换、全量强制下线与漏洞爆发 5 步止血预案
 
 ### 阶段九 · 可观测性与容器化交付运维（`ops-observability-devops` · 6 课）
+
 73. `observability-logs-traces` — **可观测性三大支柱**：结构化脱敏日志、Metrics（RED/USE）、OpenTelemetry Trace ID 与 SLI/SLO 告警
 74. `docker-containers-layers` — **Docker 容器原理与镜像安全加固**：分层缓存、多阶段构建压缩体积、非 root 用户运行与 PID 1 信号处理
 75. `reverse-proxy-nginx-cdn` — **Nginx 反向代理与 CDN 边缘缓存**：请求转发、TLS 卸载、`Cache-Control` / `ETag` 与缓存投毒注意
@@ -160,6 +171,7 @@
 78. `perf-profiling-bottlenecks` — **全栈性能压测与瓶颈定位**：P95/P99 尾延迟分析、连接池打满、慢查询与内存泄漏定位
 
 ### 阶段十 · 分布式与高可用架构设计（`system-architecture` · 7 课）
+
 79. `loadbalance-stateless` — **负载均衡与无状态水平扩展**：L4/L7 负载均衡策略、Session 外置与优雅停机（Graceful Shutdown）
 80. `ratelimit-circuit-breaker` — **高并发过载与抗消耗保护（API4）**：令牌桶/漏桶限流、熔断器三态切换、舱壁隔离与降级兜底
 81. `replication-sharding-hashing` — **数据库横向扩展**：主从读写分离、主从延迟兜底策略、分库分表与一致性哈希路由
@@ -169,6 +181,7 @@
 85. `system-design-cases` — **经典系统设计实战推演**：高并发短链、社交 Feed 流（推拉结合）与高并发 AI 对话系统架构对比
 
 ### 阶段十一 · AI 编程协作与工程护栏（`ai-coding` · 6 课）
+
 86. `ai-context-task-spec` — **上下文工程与 5 行硬约束规格书**：用项目规约文件与最小变更范围限制防止 AI 自由发挥越界
 87. `ai-tdd-verification` — **测试驱动的 AI 协作流**：先定契约与失败测试再让 AI 实现，严禁 AI 删改断言或吞异常敷衍通过
 88. `ai-diff-review` — **30 秒审查 AI PR Diff**：高危雷达——并发共享状态串户、被删掉的权限校验、SQL 拼接注入与虚假 API
@@ -177,6 +190,7 @@
 91. `ai-refactoring-legacy` — **用 AI 安全重构存量代码**：先补特征测试锁定外部行为，再小步拆解重构并即时回归
 
 ### 阶段十二 · 大模型应用与高级 RAG（`llm-rag-engineering` · 9 课）
+
 92. `llm-api-tokens-sampling` — **大模型工程接口基座**：Token 预算、上下文窗口限制、采样参数（Temperature/Top-P）与流式 SSE 传输
 93. `prompt-structured-outputs` — **Prompt 模式与确定性结构化输出**：System/Few-shot/CoT、JSON Schema 强制约束与截断修复重试
 94. `llm-strategy-prompt-rag-ft` — **【判断力】Prompt vs RAG vs 微调选型框架**：何时无需用 LLM？什么时候改 Prompt 就够了？RAG 与微调的时效/成本/开源部署权衡
@@ -185,9 +199,10 @@
 97. `rag-chunking-ingestion` — **文档解析与切片工程**：PDF/HTML 清洗、固定长度 vs 结构/语义切片、Overlap 重叠与来源元数据保留
 98. `rag-hybrid-rerank` — **高级 RAG 检索流水线**：关键词 BM25 + 向量混合检索（RRF 融合）、Query 改写与 Cross-Encoder Rerank 重排
 99. `rag-citations-grounding` — **引用溯源与无证据拒答（LLM09）**：强制输出原文 Chunk 引用编号、校验引用真实性，杜绝幻觉误导
-100. `rag-security-poisoning` — **【安全】RAG 权限隔离与投毒防御（LLM01/04/08）**：检索前多租户 ACL 过滤（绝不在检索后靠 Prompt 过滤）与间接提示注入清洗
+100.  `rag-security-poisoning` — **【安全】RAG 权限隔离与投毒防御（LLM01/04/08）**：检索前多租户 ACL 过滤（绝不在检索后靠 Prompt 过滤）与间接提示注入清洗
 
 ### 阶段十三 · AI Agents、MCP 与生产级 Evals（`ai-agents-evals` · 8 课）
+
 101. `tool-calling-identity` — **【安全】Tool Calling 最小权限与身份绑定（LLM06）**：工具白名单、参数校验与服务端强制覆盖 `user_id`（防越权调用）
 102. `agent-react-loop` — **Agent 循环引擎（ReAct）与防失控**：思考→调用→观察闭环、最大步数与 Token 预算熔断（防无限循环耗尽资源 LLM10）
 103. `agent-state-memory` — **有状态 Agent 编排与记忆系统**：有向图状态机持久化与断点恢复、短期上下文压缩与长期记忆检索
@@ -203,16 +218,16 @@
 
 围绕“**从零打造可高并发扩展的安全分布式 AI 全栈知识库与智能助手**”，每个里程碑除功能与安全验收清单外，必须提交一份 **3 行轻量 ADR（选了什么 / 放弃了什么代价 / 何时演进）**；涉及 Docker/Nginx/Git CLI/SAST 等真机工具的任务，随站提供**本地实验脚手架清单与自检命令**：
 
-| 里程碑 | 对应阶段 | 核心交付物、安全底线与架构验收标准 |
-| --- | --- | --- |
-| **M1 · 工程基线与加密通信层** | 阶段 1–2 | Git 规范与防密钥提交钩子；跑通 HTTPS/TLS、CORS 白名单（禁止 `*` 配凭证）与运行时契约接口 |
-| **M2 · 抗竞态与流式前端界面** | 阶段 3 | TS + 运行时 Schema 校验、CSR/SSR 信任边界说明；抗乱序搜索状态机、乐观更新与支持鉴权隔离的 SSE 流式打字输出 |
-| **M3 · 算法驱动核心性能引擎** | 阶段 4–5 | 接入搜索框 Trie 自动补全、$O(1)$ LRU 缓存、有界缓冲与防资源耗尽的滑动窗口限流 |
-| **M4 · 持久化存储与检索缓存** | 阶段 6 | 外键约束、多表统计、`EXPLAIN` 索引与倒排全文检索、零停机迁移脚本、MVCC 事务锁与防雪崩 Redis Cache-Aside |
-| **M5 · 生产级并发安全后端与测试** | 阶段 7–8 | 连接池配额与协议版本策略、Argon2/Session-JWT/OAuth2/RBAC、文件上传与 Webhook 验签、防 BOLA/IDOR 与 Mass Assignment、XSS/SQLi/命令/CSRF/SSRF 防线、STRIDE 威胁表与数据脱敏删除边界 |
-| **M6 · 可观测性与自动化交付** | 阶段 9 | Logs/Metrics/Trace ID 脱敏日志、非 root 多阶段 Docker 构建、Nginx 安全头、CI/CD 含 SAST/SCA 门禁与回滚预案 |
-| **M7 · 十倍流量高可用架构** | 阶段 10 | 无状态水平扩容、网关限流熔断、读写分离 + Outbox 一致性及高并发系统演进 ADR 文档 |
-| **M8 · 安全可控的 RAG + Agent + MCP** | 阶段 11–13 | AI TDD/Diff/方案审校记录；Prompt/RAG/微调选型、检索前 ACL + 混合重排、最小权限 MCP + HITL 审批、输出转义防 XSS 与 CI 红队 Evals |
+| 里程碑                                | 对应阶段   | 核心交付物、安全底线与架构验收标准                                                                                                                                                |
+| ------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **M1 · 工程基线与加密通信层**         | 阶段 1–2   | Git 规范与防密钥提交钩子；跑通 HTTPS/TLS、CORS 白名单（禁止 `*` 配凭证）与运行时契约接口                                                                                          |
+| **M2 · 抗竞态与流式前端界面**         | 阶段 3     | TS + 运行时 Schema 校验、CSR/SSR 信任边界说明；抗乱序搜索状态机、乐观更新与支持鉴权隔离的 SSE 流式打字输出                                                                        |
+| **M3 · 算法驱动核心性能引擎**         | 阶段 4–5   | 接入搜索框 Trie 自动补全、$O(1)$ LRU 缓存、有界缓冲与防资源耗尽的滑动窗口限流                                                                                                     |
+| **M4 · 持久化存储与检索缓存**         | 阶段 6     | 外键约束、多表统计、`EXPLAIN` 索引与倒排全文检索、零停机迁移脚本、MVCC 事务锁与防雪崩 Redis Cache-Aside                                                                           |
+| **M5 · 生产级并发安全后端与测试**     | 阶段 7–8   | 连接池配额与协议版本策略、Argon2/Session-JWT/OAuth2/RBAC、文件上传与 Webhook 验签、防 BOLA/IDOR 与 Mass Assignment、XSS/SQLi/命令/CSRF/SSRF 防线、STRIDE 威胁表与数据脱敏删除边界 |
+| **M6 · 可观测性与自动化交付**         | 阶段 9     | Logs/Metrics/Trace ID 脱敏日志、非 root 多阶段 Docker 构建、Nginx 安全头、CI/CD 含 SAST/SCA 门禁与回滚预案                                                                        |
+| **M7 · 十倍流量高可用架构**           | 阶段 10    | 无状态水平扩容、网关限流熔断、读写分离 + Outbox 一致性及高并发系统演进 ADR 文档                                                                                                   |
+| **M8 · 安全可控的 RAG + Agent + MCP** | 阶段 11–13 | AI TDD/Diff/方案审校记录；Prompt/RAG/微调选型、检索前 ACL + 混合重排、最小权限 MCP + HITL 审批、输出转义防 XSS 与 CI 红队 Evals                                                   |
 
 ---
 
@@ -220,7 +235,7 @@
 
 所有架构、网络、并发、安全与 AI 模拟器均支持**“故障注入 / 攻击演示（Failure & Attack Injection）”**模式，且与课程概念一一映射（不出现无对应模拟器的真机依赖缺口）：
 
-1. **虚拟 Shell 与文件权限沙箱**（`cli-shell-sandbox`，阶段 1 / 8 / 9）*新增*
+1. **虚拟 Shell 与文件权限沙箱**（`cli-shell-sandbox`，阶段 1 / 8 / 9）_新增_
 2. Git 快照与分支指针模拟器（`git-dag`，阶段 1）
 3. DNS / TCP / TLS 握手报文模拟器（`network-handshake`，阶段 2）
 4. HTTP 请求解剖器（`http-anatomy`，阶段 2）

@@ -116,21 +116,23 @@ advanced-fullstack-web-tutorial/
 ## 3. 核心数据模型与存储设计
 
 ### 3.1 `IndexedDB`（`idb`）表结构（数据库名 `fullstack_lab_v1`）
+
 使用统一实体包装模型以天然支持增量同步与冲突消解：
 
-| Object Store | KeyPath | 索引 | 用途说明 |
-| --- | --- | --- | --- |
-| `progress` | `lessonId` | `by_updatedAt` | 课室活动进度、完成时间、信心值、摸底跳过标记 |
-| `drafts` | `key`（`${lessonId}:${activityId}:${lang}`） | `by_updatedAt` | 每道编码/SQL 题的最新代码草稿 |
-| `reviews` | `skillId` | `by_dueAt`, `by_updatedAt` | 艾宾浩斯复习调度状态（间隔、连胜、遗忘次数） |
-| `attempts` | `id`（UUID） | `by_lessonId`, `by_createdAt` | 答题事件摘要（不存大段源码，控制单条体积） |
-| `notes` | `id`（`${targetType}:${targetId}`） | `by_updatedAt` | 课室与毕业项目随堂 Markdown 笔记（用于 Obsidian 导出） |
-| `adrs` | `milestoneId` | `by_updatedAt` | 8 个毕业项目里程碑的 3 行 ADR 与自检证据 |
-| `sync_meta` | `key` | — | 记录 `lastPulledAt`、待推送的 `dirtyKeys` 与本地 Vault 句柄 |
+| Object Store | KeyPath                                      | 索引                          | 用途说明                                                    |
+| ------------ | -------------------------------------------- | ----------------------------- | ----------------------------------------------------------- |
+| `progress`   | `lessonId`                                   | `by_updatedAt`                | 课室活动进度、完成时间、信心值、摸底跳过标记                |
+| `drafts`     | `key`（`${lessonId}:${activityId}:${lang}`） | `by_updatedAt`                | 每道编码/SQL 题的最新代码草稿                               |
+| `reviews`    | `skillId`                                    | `by_dueAt`, `by_updatedAt`    | 艾宾浩斯复习调度状态（间隔、连胜、遗忘次数）                |
+| `attempts`   | `id`（UUID）                                 | `by_lessonId`, `by_createdAt` | 答题事件摘要（不存大段源码，控制单条体积）                  |
+| `notes`      | `id`（`${targetType}:${targetId}`）          | `by_updatedAt`                | 课室与毕业项目随堂 Markdown 笔记（用于 Obsidian 导出）      |
+| `adrs`       | `milestoneId`                                | `by_updatedAt`                | 8 个毕业项目里程碑的 3 行 ADR 与自检证据                    |
+| `sync_meta`  | `key`                                        | —                             | 记录 `lastPulledAt`、待推送的 `dirtyKeys` 与本地 Vault 句柄 |
 
 - **`localStorage` 限制**：仅保存 `{ theme: 'dark' | 'light', lang: 'py' | 'js', sidebarCollapsed: boolean }`，总量 < 1 KB，永不存放草稿或日志。
 
 ### 3.2 Cloudflare D1 表结构（Drizzle ORM）与增量同步策略
+
 云端不保存臃肿的单个大 JSON，而是**按实体的 `(entity_type, entity_id)` 粒度存储增量记录**：
 
 ```sql
@@ -157,6 +159,7 @@ CREATE INDEX idx_sync_updated ON sync_entities (updated_at);
 ## 4. 浏览器三引擎沙箱与 16 模拟器规范
 
 ### 4.1 三引擎 Web Worker 策略（适配 GitHub Pages）
+
 1. **JS 沙箱（`js.worker.ts`）**：纯原生隔离 Worker，支持异步 `async/await` 测试断言；执行超时（如 3 秒）由主线程直接 `worker.terminate()` 并重建，彻底防死循环。
 2. **Python 3 沙箱（`pyodide.worker.ts`）**：
    - 不将 Pyodide 几十 MB 二进制放入 Git 仓库或 `dist/`；
@@ -167,7 +170,9 @@ CREATE INDEX idx_sync_updated ON sync_entities (updated_at);
    - WASM 文件放 `apps/web/public/wasm/` 随站离线打包（体积小且可控）；每次检查独立新建内存库、注入 `seed`、执行学员 SQL 并深对比结果集。
 
 ### 4.2 16 个模拟器的统一契约（禁止空壳）
+
 每个模拟器在 `packages/shared/src/schema/simulator.ts` 注册唯一 ID，且组件遵循统一 Props 契约：
+
 ```ts
 export interface SimulatorProps {
   presetId?: string;
@@ -175,6 +180,7 @@ export interface SimulatorProps {
   onSnapshotToNote?: (markdownSnippet: string) => void; // 一键将当前模拟状态插入 Obsidian 随堂笔记
 }
 ```
+
 - 每个模拟器文件独立位于 `apps/web/src/simulators/<SimName>.tsx`，通过 `React.lazy()` 按需加载。
 - 构建校验门禁要求：每个模拟器至少绑定 **1 个常态推演预设 + 1 个故障/攻击注入预设**。
 
@@ -183,6 +189,7 @@ export interface SimulatorProps {
 ## 5. Obsidian 笔记引擎设计（纯前端无损转换）
 
 由 `packages/shared/src/obsidian/exporter.ts` 实现纯函数转换（100% 单元测试覆盖）：
+
 1. **YAML Frontmatter 生成**：`id`, `title`, `stage`, `status`, `confidence`, `tags`, `prerequisites`（自动转 `"[[id]]"`）, `updated`。
 2. **正文模板**：
    - `> [!abstract] 核心机制与生活类比`
@@ -201,11 +208,13 @@ export interface SimulatorProps {
 ## 6. Tailwind CSS v4 与 AI Agent 友好约束
 
 ### 6.1 样式规范（`apps/web/src/styles/theme.css`）
+
 - 使用 `@tailwindcss/vite` + `@theme` 严格定义语义色彩、字体与间距变量（如 `--color-canvas`、`--color-surface`、`--color-ink`、`--color-accent`、`--color-danger`、`--color-warn`、`--color-success`、`--font-mono`）。
 - **ESLint / Review 约束**：业务 TSX 中统一使用语义类（如 `bg-surface text-ink border-line`），**禁止硬编码任意 Hex 色值（如 `bg-[#123456]`）**，保证暗色/亮色主题切换与整体实验室视觉一致。
 - 长文排版（`.prose-lesson`）与复杂模拟器 SVG 动画单独放在 `prose.css` / `simulator.css`。
 
 ### 6.2 让 AI Agent 稳定高产的四大工程护栏
+
 1. **一课一文件 + 自动注册**：`content/lessons/<stage>/<lesson-id>.ts` 是标准独立模块；运行 `pnpm content:build` 自动扫描全部单课文件校验并生成目录与按需 `import()` 映射表，Agent 新增或修改一节课**永远不需要碰总表或路由文件**。
 2. **单课脚手架与极速校验**：
    - `pnpm lesson:new <lesson-id>` 从 `content/blueprint.ts` 读取元数据，自动生成合规的 `.ts` 骨架；

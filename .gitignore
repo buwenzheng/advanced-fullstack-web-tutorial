@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.wrangler/
+.dev.vars
+playwright-report/
+test-results/
+content/generated/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

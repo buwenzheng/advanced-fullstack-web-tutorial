@@ -31,6 +31,7 @@
 12. **Distribution（间隔分布）**：未想起按 `10 分钟 / 1 小时` 重试，掌握后按 `1 天 / 3 天 / 7 天 / 14 天` 可解释间隔安排复习，并区分即时通过与延迟回忆表现。
 
 ### 2.1 AI 时代核心能力与防空壳约束
+
 - **零纯文字水课铁律**：每节课除选择与回忆外，必须包含至少 **1 个强动手环节**（`code` / `sql` / `simulator` / `diff` / `audit` / `incident` 之一）。
 - **判断力与反模式显性化**：每节课的讲解（`explain`）需包含“代价权衡（用什么换什么）”与“何时别用它（反模式/适用边界）”提示；PR Diff 审查贯穿全课程而非仅限 AI 章节。
 - **系统工程贯穿主线**：重点覆盖故障/过载传播（重试风暴、连接池耗尽、死循环耗尽预算）、全链路不变量（服务端身份/契约闭环）与可观测/可回滚底线。
@@ -44,25 +45,26 @@
 
 ### 3.1 十三阶段渐进课程（共 108 节单核心实战微课，零空壳占位）
 
-| 阶段 | ID | 课时数 | 核心覆盖内容 |
-| --- | --- | --- | --- |
-| 1 · 工程工具与计算机基石 | `dev-foundations` | 7 | Shell/权限、Git 快照与救火、UTF-8/Base64 编码、包锁与 venv、供应链防投毒与防密钥泄露、排障思维 |
-| 2 · 网络协议与加密通信 | `network-http` | 7 | 前后端边界、DNS/TCP、工程密码学直觉、HTTPS/TLS、HTTP 报文、端口与配置安全、CORS 与安全响应头 |
-| 3 · 前端深化与全栈边界 | `frontend-fullstack-bridge` | 7 | TS+运行时校验、事件循环防阻塞、请求竞态、乐观更新缓存、CSR/SSR 信任边界、SSE/WebSocket、性能与 a11y |
-| 4 · 数据结构实战基础 | `dsa-foundations` | 8 | Big-O 与复杂度 DoS、数组双指针、哈希表/碰撞、链表与 LRU、栈/单调栈、队列/双端队列、堆与 Trie |
-| 5 · 核心算法与工程应用 | `dsa-algorithms` | 10 | 二分上下界与答案二分、递归回溯与 ReDoS 防护、排序稳定性、滑窗前缀和、树/BST、图拓扑、并查集、最短路 Dijkstra、贪心区间、动态规划入门 |
-| 6 · 数据库核心与存储引擎 | `databases-storage` | 10 | 关系建模、外键约束、SQL 聚合、联查/CTE（SQLite 实战）、B+ 树索引、倒排全文检索（BM25/FTS5）、MVCC 隔离与锁、零停机迁移、多模选型、Redis |
-| 7 · 后端接口、并发与测试 | `backend-engineering` | 13 | 进程/线程/协程与连接池、REST/DTO 防 Mass Assignment、REST/GraphQL/gRPC 演进、文件直传安全、Webhook 验签防重放、密码慢哈希防撞库、Session vs JWT、OAuth2/RBAC、防 BOLA/IDOR、幂等重试、DLQ、外部 API 零信任、测试金字塔 |
-| 8 · 全栈安全攻防与威胁建模 | `appsec-defense` | 10 | STRIDE 威胁建模、SQL 注入参数化、命令/路径/模板注入、XSS 与消毒/CSP、CSRF 与 Cookie 安全、SSRF 防内网探测、配置加固、DevSecOps SAST/SCA、静态加密与隐私生命周期、安全审计与应急止血 |
-| 9 · 可观测性与容器化运维 | `ops-observability-devops` | 6 | Logs/Metrics/OTel Trace、Docker 多阶段与非 root 加固、Nginx/CDN、CI/CD 门禁、零停机灰度回滚、性能压测 |
-| 10 · 分布式与高可用架构 | `system-architecture` | 7 | 负载均衡与无状态扩容、限流熔断防消耗、读写分离与一致性哈希、CAP/Outbox/Saga、事件驱动 CDC、网关演进、系统设计实战 |
-| 11 · AI 编程协作与护栏 | `ai-coding` | 6 | 上下文与 5 行规格卡、TDD 约束 AI、30 秒 Diff 审查、AI 方案审校与驳回（过度设计减法）、确定性沙箱护栏、安全重构 |
-| 12 · 大模型应用与高级 RAG | `llm-rag-engineering` | 9 | Token/流式 SSE、结构化 JSON、Prompt/RAG/微调决策框架、模型输出防注入与 PII 脱敏、Embedding/HNSW、切片工程、混合检索/Rerank、引用溯源、ACL 隔离与防投毒 |
-| 13 · Agents、MCP 与生产级 Evals | `ai-agents-evals` | 8 | Tool 身份强绑定、ReAct 循环熔断、状态与记忆编排、MCP 安全架构、HITL 审批沙箱、AI 成本与降级、Evals、红队 CI 门禁 |
+| 阶段                            | ID                          | 课时数 | 核心覆盖内容                                                                                                                                                                                                           |
+| ------------------------------- | --------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 · 工程工具与计算机基石        | `dev-foundations`           | 7      | Shell/权限、Git 快照与救火、UTF-8/Base64 编码、包锁与 venv、供应链防投毒与防密钥泄露、排障思维                                                                                                                         |
+| 2 · 网络协议与加密通信          | `network-http`              | 7      | 前后端边界、DNS/TCP、工程密码学直觉、HTTPS/TLS、HTTP 报文、端口与配置安全、CORS 与安全响应头                                                                                                                           |
+| 3 · 前端深化与全栈边界          | `frontend-fullstack-bridge` | 7      | TS+运行时校验、事件循环防阻塞、请求竞态、乐观更新缓存、CSR/SSR 信任边界、SSE/WebSocket、性能与 a11y                                                                                                                    |
+| 4 · 数据结构实战基础            | `dsa-foundations`           | 8      | Big-O 与复杂度 DoS、数组双指针、哈希表/碰撞、链表与 LRU、栈/单调栈、队列/双端队列、堆与 Trie                                                                                                                           |
+| 5 · 核心算法与工程应用          | `dsa-algorithms`            | 10     | 二分上下界与答案二分、递归回溯与 ReDoS 防护、排序稳定性、滑窗前缀和、树/BST、图拓扑、并查集、最短路 Dijkstra、贪心区间、动态规划入门                                                                                   |
+| 6 · 数据库核心与存储引擎        | `databases-storage`         | 10     | 关系建模、外键约束、SQL 聚合、联查/CTE（SQLite 实战）、B+ 树索引、倒排全文检索（BM25/FTS5）、MVCC 隔离与锁、零停机迁移、多模选型、Redis                                                                                |
+| 7 · 后端接口、并发与测试        | `backend-engineering`       | 13     | 进程/线程/协程与连接池、REST/DTO 防 Mass Assignment、REST/GraphQL/gRPC 演进、文件直传安全、Webhook 验签防重放、密码慢哈希防撞库、Session vs JWT、OAuth2/RBAC、防 BOLA/IDOR、幂等重试、DLQ、外部 API 零信任、测试金字塔 |
+| 8 · 全栈安全攻防与威胁建模      | `appsec-defense`            | 10     | STRIDE 威胁建模、SQL 注入参数化、命令/路径/模板注入、XSS 与消毒/CSP、CSRF 与 Cookie 安全、SSRF 防内网探测、配置加固、DevSecOps SAST/SCA、静态加密与隐私生命周期、安全审计与应急止血                                    |
+| 9 · 可观测性与容器化运维        | `ops-observability-devops`  | 6      | Logs/Metrics/OTel Trace、Docker 多阶段与非 root 加固、Nginx/CDN、CI/CD 门禁、零停机灰度回滚、性能压测                                                                                                                  |
+| 10 · 分布式与高可用架构         | `system-architecture`       | 7      | 负载均衡与无状态扩容、限流熔断防消耗、读写分离与一致性哈希、CAP/Outbox/Saga、事件驱动 CDC、网关演进、系统设计实战                                                                                                      |
+| 11 · AI 编程协作与护栏          | `ai-coding`                 | 6      | 上下文与 5 行规格卡、TDD 约束 AI、30 秒 Diff 审查、AI 方案审校与驳回（过度设计减法）、确定性沙箱护栏、安全重构                                                                                                         |
+| 12 · 大模型应用与高级 RAG       | `llm-rag-engineering`       | 9      | Token/流式 SSE、结构化 JSON、Prompt/RAG/微调决策框架、模型输出防注入与 PII 脱敏、Embedding/HNSW、切片工程、混合检索/Rerank、引用溯源、ACL 隔离与防投毒                                                                 |
+| 13 · Agents、MCP 与生产级 Evals | `ai-agents-evals`           | 8      | Tool 身份强绑定、ReAct 循环熔断、状态与记忆编排、MCP 安全架构、HITL 审批沙箱、AI 成本与降级、Evals、红队 CI 门禁                                                                                                       |
 
 ### 3.2 贯穿毕业项目（8 个独立验收里程碑 + 轻量 ADR）
 
 围绕“**从零打造可高并发扩展的安全分布式 AI 全栈知识库与智能助手**”设置 8 个里程碑；每个里程碑除功能与安全检查清单外，均需提交一份 **3 行轻量 ADR（所选方案 / 放弃方案的代价 / 未来演进触发信号）**：
+
 1. 工程基线与加密通信层（Git 规范、防密钥钩子、HTTPS/TLS、CORS 白名单与契约接口）
 2. 抗竞态与流式前端界面（TS + 运行时校验、CSR/SSR 信任边界、抗乱序状态机、乐观更新与鉴权 SSE 流式输出）
 3. 算法驱动核心性能引擎（Trie 自动补全、$O(1)$ LRU 缓存、有界缓冲与滑动窗口限流）
@@ -77,7 +79,9 @@
 ## 4. 核心功能需求
 
 ### 4.1 课室学习活动引擎
+
 每节课支持按序组织多种标准化交互活动，所有活动数据需受严格 Schema 约束：
+
 - `predict`：猜想、系统边界预判与 1–5 信心打分
 - `explain`：结构化讲解块（文本、代码块、有序/无序列表、左右对比、代价/边界提示框、流程图）
 - `simulator`：嵌入式交互机制模拟器（支持常态推演与“故障注入/攻击演示”模式）
@@ -91,6 +95,7 @@
 - 课后复盘（`review`：回忆提示、自检项与巩固题）与实践证据/ADR 记录（`evidence`）
 
 ### 4.2 三层纯静态实操边界与编辑器
+
 - **代码编辑器**：采用 **CodeMirror 6**，支持 Python / JavaScript / SQL / Diff 语法高亮、括号匹配、自动缩进与 Tab 缩进。
 - **三层浏览器端沙箱与实操架构**：
   1. **浏览器内真实编码与 SQL 沙箱**：
@@ -101,6 +106,7 @@
   3. **毕业项目本地实操脚手架**：针对需要真实本地环境的工程任务（Git CLI、Docker 多阶段构建、Nginx 反代、SAST/SCA 扫描），随站提供可下载实验模板与本地自检命令清单，并在 `/project` 提交验证结果与 ADR。
 
 ### 4.3 16 个专用交互机制模拟器
+
 1. 虚拟 Shell 与文件权限沙箱（`cli-shell-sandbox`）
 2. Git 快照与分支指针模拟器（`git-dag`）
 3. DNS / TCP / TLS 握手报文模拟器（`network-handshake`）
@@ -119,6 +125,7 @@
 16. MCP 权限边界与工具调用模拟器（`mcp-sandbox`）
 
 ### 4.4 Obsidian 笔记工作流与导出需求（核心个人效率功能）
+
 1. **课室与里程碑随堂笔记（零摩擦记录）**：
    - 每节课室（`/learn/:lessonId`）与毕业项目里程碑（`/project`）配备可折叠/侧栏 Markdown 随堂笔记编辑器，实时异步持久化至 `IndexedDB` 并支持同步到云端 D1。
    - 提供**上下文一键插入**快捷按钮：自动将当前课的**关键机制/反模式摘要、我的无提示回忆文本、我写通过的代码或 SQL、或模拟器故障复现快照**格式化插入笔记中。
@@ -132,6 +139,7 @@
    - **本地 Obsidian Vault 直写同步（Chromium File System Access API）**：支持一次性授权本地 Obsidian Vault 文件夹目录句柄，后续一键将增量变更的 `.md` 文件直接写入本地 Vault；在不支持该 API 的浏览器自动降级为下载 `.md`/`.zip`。
 
 ### 4.5 学习档案、云同步与导航视图
+
 - **本地优先存储架构**：主力数据（108 课进度、代码草稿、答题记录、复习调度、随堂笔记、ADR 证据）存于 **`IndexedDB`（`idb`）**；`localStorage` 仅保留主题、`Python | JS` 默认偏好等轻量首屏设置；支持全量 **JSON 导出 / 导入** 备份恢复。
 - **个人云端同步（Cloudflare Workers + Hono + D1）**：默认不强制登录，游客纯本地可用；配置单人 GitHub OAuth 白名单（校验 `github_user_id === OWNER_GITHUB_ID`）后，支持跨设备增量同步学习档案与随堂笔记，同时阻止非本人写入消耗免费额度。
 - **核心页面路由**：首页（`/`，含专题路径筛选）、阶段总览（`/domain/:domainId`，含软前置提示与摸底卡 Placement Check）、课室（`/learn/:lessonId`）、交错复习队列（`/review`，含巩固题/`recall`/`diff`/`audit`）、能力证据报告（`/report`，含 `audit`/`diff`/安全意识/ADR 维度及导出入口）、毕业项目（`/project`）、教学法说明（`/method`）与全局搜索。

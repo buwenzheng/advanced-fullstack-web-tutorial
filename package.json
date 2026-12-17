@@ -1,0 +1,36 @@
+{
+  "name": "advanced-fullstack-web-tutorial",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "从零学全栈、安全与 AI 工程实验台",
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=22.12",
+    "pnpm": ">=10.0"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r typecheck && tsc -p tsconfig.json --noEmit",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "blueprint:check": "tsx tools/check-blueprint.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@fullstack-lab/shared": "workspace:*",
+    "@types/node": "^22.18.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.5.0",
+    "globals": "^17.0.0",
+    "prettier": "^3.6.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^4.0.0"
+  }
+}
