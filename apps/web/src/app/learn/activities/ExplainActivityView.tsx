@@ -2,13 +2,20 @@ import { useState } from 'react';
 import type { ExplainActivity } from '@fullstack-lab/shared';
 import { BlocksView } from '../Blocks';
 
+const ACTION_BUTTON =
+  'rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-canvas hover:bg-accent-hover';
+const DONE_BUTTON =
+  'rounded-lg border border-success/60 bg-success-soft px-3 py-1 text-xs font-medium text-success';
+
 export function ExplainActivityView({
   activity,
   masked = false,
+  completed = false,
   onComplete,
 }: {
   activity: ExplainActivity;
   masked?: boolean;
+  completed?: boolean;
   onComplete: () => void;
 }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -46,9 +53,9 @@ export function ExplainActivityView({
           <button
             type="button"
             onClick={onComplete}
-            className="rounded-lg border border-success/60 bg-success-soft px-3 py-1 text-xs font-medium text-success"
+            className={completed ? DONE_BUTTON : ACTION_BUTTON}
           >
-            我已看懂此机制，继续下一步
+            {completed ? '已看懂此机制' : '我已看懂此机制，继续下一步'}
           </button>
         </div>
       ) : null}

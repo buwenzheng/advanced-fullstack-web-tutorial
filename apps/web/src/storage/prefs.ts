@@ -14,7 +14,7 @@ export interface UiPrefs {
 const PREFS_KEY = 'fullstack_lab_prefs_v1';
 
 const DEFAULT_PREFS: UiPrefs = {
-  theme: 'dark',
+  theme: 'light',
   lang: 'py',
   sidebarCollapsed: false,
   activeTrack: 'fullstack-core',
@@ -32,7 +32,7 @@ function loadInitialPrefs(): UiPrefs {
     if (!raw) return DEFAULT_PREFS;
     const parsed = JSON.parse(raw) as Partial<UiPrefs>;
     return {
-      theme: parsed.theme === 'light' ? 'light' : 'dark',
+      theme: parsed.theme === 'dark' ? 'dark' : 'light',
       lang: parsed.lang === 'js' ? 'js' : 'py',
       sidebarCollapsed: Boolean(parsed.sidebarCollapsed),
       activeTrack:

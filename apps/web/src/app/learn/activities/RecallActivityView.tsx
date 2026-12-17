@@ -7,12 +7,14 @@ export function RecallActivityView({
   onToggleMask,
   onSnapshotToNote,
   onComplete,
+  completed = false,
 }: {
   activity: RecallActivity;
   masked: boolean;
   onToggleMask: (next: boolean) => void;
   onSnapshotToNote: (title: string, markdown: string) => void;
   onComplete: () => void;
+  completed?: boolean;
 }) {
   const [text, setText] = useState('');
   const [checked, setChecked] = useState<string[]>([]);
@@ -94,9 +96,13 @@ export function RecallActivityView({
               onToggleMask(false);
               onComplete();
             }}
-            className="mt-2 rounded-lg border border-success/60 bg-success-soft px-3 py-1 text-xs font-medium text-success"
+            className={
+              completed
+                ? 'mt-2 rounded-lg border border-success/60 bg-success-soft px-3 py-1 text-xs font-medium text-success'
+                : 'mt-2 rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-canvas hover:bg-accent-hover'
+            }
           >
-            完成自检并确认通过
+            {completed ? '自检已确认通过' : '完成自检并确认通过'}
           </button>
         </div>
       )}

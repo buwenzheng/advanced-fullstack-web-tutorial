@@ -154,6 +154,15 @@ describe('LessonRoom activities and ReviewPage scoring', () => {
     expect(screen.queryByRole('link', { name: /1\. 先猜再测/ })).not.toBeInTheDocument();
     await user.click(stepButton);
 
+    const explainButton = screen.getByRole('button', { name: '我已看懂此机制，继续下一步' });
+    expect(explainButton.className).not.toContain('text-success');
+    expect(explainButton.className).toContain('bg-accent');
+    await user.click(explainButton);
+    await waitFor(async () => {
+      const snap = await loadLearningSnapshot();
+      expect(snap.progress[0]?.completedActivities).toContain('explain-1');
+    });
+
     // Audit activity
     await user.click(screen.getAllByRole('button', { name: '保留' })[0]!);
     await user.click(screen.getAllByRole('button', { name: '驳回' })[1]!);

@@ -3,10 +3,12 @@ import { SimulatorHost } from '@/simulators/SimulatorHost';
 
 export function SimulatorActivityView({
   activity,
+  completed = false,
   onSnapshotToNote,
   onComplete,
 }: {
   activity: SimulatorActivity;
+  completed?: boolean;
   onSnapshotToNote: (title: string, markdown: string) => void;
   onComplete: () => void;
 }) {
@@ -27,9 +29,13 @@ export function SimulatorActivityView({
       <button
         type="button"
         onClick={onComplete}
-        className="rounded-lg border border-success/60 bg-success-soft px-3 py-1.5 text-xs font-medium text-success"
+        className={
+          completed
+            ? 'rounded-lg border border-success/60 bg-success-soft px-3 py-1.5 text-xs font-medium text-success'
+            : 'rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-canvas hover:bg-accent-hover'
+        }
       >
-        已完成常态与故障演练，标记通关
+        {completed ? '已完成常态与故障演练' : '完成常态与故障演练，标记通关'}
       </button>
     </div>
   );

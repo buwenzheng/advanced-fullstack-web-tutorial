@@ -229,12 +229,14 @@ export function LessonRoom({
                 <ExplainActivityView
                   activity={act}
                   masked={recallMask}
+                  completed={done}
                   onComplete={() => void markActivityDone(act.id)}
                 />
               )}
               {act.kind === 'simulator' && (
                 <SimulatorActivityView
                   activity={act}
+                  completed={done}
                   onSnapshotToNote={(title, md) =>
                     void handleSnapshotToNote('simulator', title, md)
                   }
@@ -284,6 +286,7 @@ export function LessonRoom({
                 <RecallActivityView
                   activity={act}
                   masked={recallMask}
+                  completed={done}
                   onToggleMask={setRecallMask}
                   onSnapshotToNote={(title, md) => void handleSnapshotToNote('recall', title, md)}
                   onComplete={() => void handleAttempt(act, 'correct')}

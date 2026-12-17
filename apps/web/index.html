@@ -1,9 +1,20 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>从零学全栈、安全与 AI 工程实验台</title>
+    <script>
+      try {
+        var raw = localStorage.getItem('fullstack_lab_prefs_v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.theme === 'dark') {
+            document.documentElement.dataset.theme = 'dark';
+          }
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body class="bg-canvas text-ink antialiased selection:bg-accent-soft selection:text-ink">
     <div id="root"></div>
