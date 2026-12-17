@@ -69,6 +69,17 @@ const lesson: LessonBody = {
       ],
     },
     {
+      id: 'sim-two-pointers',
+      kind: 'simulator',
+      title: '推演：有序数组上的对撞双指针',
+      simulator: 'dsa-visualizer',
+      presetId: 'dsa-two-pointers',
+      failureMode: 'dsa-quadratic-scan',
+      prompt:
+        '在推演器里用左右指针寻找和为 15 的一对数字；再切换故障注入，观察双重循环如何重复比较。把两种模式的比较次数记进笔记。',
+      explorationGoal: '确认对撞指针每次排除一侧、比较次数随 n 线性增长，而不是平方增长。',
+    },
+    {
       id: 'diff-boundary-bug',
       kind: 'diff',
       title: 'Diff 审查：找出双指针去重漏边界的隐患代码',

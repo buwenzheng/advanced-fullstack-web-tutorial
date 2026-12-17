@@ -70,6 +70,18 @@ const lesson: LessonBody = {
       ],
     },
     {
+      id: 'sim-hash-buckets',
+      kind: 'simulator',
+      title: '推演：均匀分桶与 Hash Flooding 碰撞退化',
+      simulator: 'dsa-visualizer',
+      presetId: 'dsa-hash',
+      failureMode: 'dsa-hash-flood',
+      prompt:
+        '先在「常态：均匀分桶」连续插入几个键，观察它们落到不同 bucket；再切到「故障注入：全撞进一个桶」，重复插入直到出现 Hash Flooding 提示。把均摊 O(1) 依赖低冲突这一点记到笔记。',
+      explorationGoal:
+        '确认哈希查找只有在桶分布均匀时才接近 O(1)，恶意全碰撞会把同一问题打回线性扫描。',
+    },
+    {
       id: 'diff-proto-bug',
       kind: 'diff',
       title: 'Diff 审校：一眼识破词频与配置合并里的键名污染风险',

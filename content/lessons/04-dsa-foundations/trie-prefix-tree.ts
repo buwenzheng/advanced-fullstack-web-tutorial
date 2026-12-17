@@ -99,6 +99,17 @@ const lesson: LessonBody = {
       ],
     },
     {
+      id: 'sim-trie-prefix',
+      kind: 'simulator',
+      title: '推演：Trie 前缀下钻 vs 全表 startsWith 扫描',
+      simulator: 'dsa-visualizer',
+      presetId: 'dsa-trie',
+      failureMode: 'dsa-trie-scan',
+      prompt:
+        '用前缀 app 查找补全结果，记下 Trie 只走的层数；再切到故障注入，看全量扫描要检查多少个标题。把两种代价写进笔记。',
+      explorationGoal: '确认前缀查找代价跟前缀长度走，而全表扫描跟词库大小走。',
+    },
+    {
       id: 'diff-trie-is-end',
       kind: 'diff',
       title: '30 秒 PR Diff 排雷：用户名明明没人注册，却提示“已被占用”',

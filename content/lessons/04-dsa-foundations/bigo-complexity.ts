@@ -70,13 +70,14 @@ const lesson: LessonBody = {
     {
       id: 'sim-complexity',
       kind: 'simulator',
-      title: '对比演练：用 Event Loop 沙箱体会主线程被慢计算卡死的后果',
-      simulator: 'event-loop',
-      presetId: 'loop-async-normal',
-      failureMode: 'loop-cpu-block',
+      title: '对比演练：对撞双指针 O(n) 与双重循环 O(n²) 的比较次数',
+      simulator: 'dsa-visualizer',
+      presetId: 'dsa-two-pointers',
+      failureMode: 'dsa-quadratic-scan',
       prompt:
-        '切换「故障注入：3 秒同步 CPU 冻死主线程」，单步推进看慢算法如何在单线程下拖死健康检查和心跳。',
-      explorationGoal: '理解时间复杂度超标不仅是自身接口变慢，更会让同进程的所有并发请求全部饿死。',
+        '先在「常态：对撞双指针 O(n)」连点「单步推进」，记下比较次数；再切到「故障注入：双重循环 O(n²)」对同一组有序数组重跑，对比平方级扫描如何迅速膨胀。',
+      explorationGoal:
+        '亲眼看到同一问题在 O(n) 与 O(n²) 下的比较次数差距，并理解数据规模放大后慢算法会拖死同进程请求。',
     },
     {
       id: 'code-dedupe-linear',

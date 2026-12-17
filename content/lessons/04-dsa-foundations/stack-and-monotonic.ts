@@ -69,6 +69,17 @@ const lesson: LessonBody = {
       ],
     },
     {
+      id: 'sim-stack-depth',
+      kind: 'simulator',
+      title: '推演：有界栈匹配括号，对照无界嵌套爆栈',
+      simulator: 'dsa-visualizer',
+      presetId: 'dsa-stack',
+      failureMode: 'dsa-stack-overflow',
+      prompt:
+        '先在有界栈里 push/pop 观察栈顶变化；再切到故障注入，连续压栈直到出现无深度上限的爆栈警告。把深度上限的必要性写入笔记。',
+      explorationGoal: '看清栈顶始终是最近未闭合符号，以及缺少深度上限时嵌套输入会变成 DoS。',
+    },
+    {
       id: 'code-stack-monotonic',
       kind: 'code',
       title: '动手编写：括号嵌套校验 + 单调栈计算最近更高峰等待天数（Python / JS）',

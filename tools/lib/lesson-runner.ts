@@ -58,10 +58,34 @@ async function runJsSnippet(code: string, tests: string): Promise<{ ok: boolean;
   }
 }
 
+let cachedPythonBin: string | null = null;
+
+function resolvePythonBin(): string {
+  if (cachedPythonBin) return cachedPythonBin;
+  for (const bin of ['python', 'python3']) {
+    try {
+      execFileSync(
+        bin,
+        ['-c', 'import sys; raise SystemExit(0 if sys.version_info >= (3, 8) else 1)'],
+        {
+          encoding: 'utf-8',
+          timeout: 3000,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        },
+      );
+      cachedPythonBin = bin;
+      return bin;
+    } catch {
+      // try next candidate
+    }
+  }
+  throw new Error('未找到可用的 Python 3（已尝试 python 与 python3），无法校验 Python 课程轨道');
+}
+
 function runPythonSnippet(code: string, tests: string): { ok: boolean; error?: string } {
   const combined = `${code}\n\n${tests}\n`;
   try {
-    execFileSync('python', ['-c', combined], {
+    execFileSync(resolvePythonBin(), ['-c', combined], {
       encoding: 'utf-8',
       timeout: 5000,
       stdio: ['ignore', 'pipe', 'pipe'],

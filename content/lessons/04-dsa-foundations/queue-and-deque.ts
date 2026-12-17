@@ -105,6 +105,18 @@ const lesson: LessonBody = {
       ],
     },
     {
+      id: 'sim-bounded-queue',
+      kind: 'simulator',
+      title: '推演：有界环形队列背压，对照无界头删',
+      simulator: 'dsa-visualizer',
+      presetId: 'dsa-queue',
+      failureMode: 'dsa-queue-unbounded',
+      prompt:
+        '先在「常态：有界环形队列」入队直到容量满并观察拒绝；再切到故障注入，连续出队，记下 shift() 搬移次数和无界积压提示。',
+      explorationGoal:
+        '亲眼看到队列满时必须背压拒绝，以及无界队列用 pop(0)/shift() 出队会越积压越慢。',
+    },
+    {
       id: 'incident-unbounded-worker',
       kind: 'incident',
       title: '故障诊断：缩略图 Worker 越忙越慢，最后被 OOMKilled',

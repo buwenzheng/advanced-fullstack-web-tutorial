@@ -100,6 +100,17 @@ const lesson: LessonBody = {
       ],
     },
     {
+      id: 'sim-min-heap',
+      kind: 'simulator',
+      title: '推演：最小堆上浮，对照退化成无序数组',
+      simulator: 'dsa-visualizer',
+      presetId: 'dsa-heap',
+      failureMode: 'dsa-heap-linear',
+      prompt:
+        '在常态最小堆中点击 push(0)，观察 0 如何上浮到堆顶；再切到故障注入重复操作，看数组失去堆序后堆顶不再是最小值。',
+      explorationGoal: '确认堆只保证堆顶最值，上浮/下沉才能维持这个不变量。',
+    },
+    {
       id: 'incident-full-sort-oom',
       kind: 'incident',
       title: '故障诊断：“最慢 10 个请求”定时任务拖垮了整台机器',

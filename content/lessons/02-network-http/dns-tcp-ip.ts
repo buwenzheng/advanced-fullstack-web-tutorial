@@ -104,6 +104,7 @@ ETIMEDOUT     -> SYN 敲门包发出去石沉大海（防火墙静默丢包、�
       title: '交互推演：观察 DNS 寻址、TCP 三次握手与 DNS 劫持陷阱',
       simulator: 'network-handshake',
       presetId: 'net-tls-normal',
+      failureMode: 'net-mitm-failure',
       prompt:
         '在模拟器中先看常态下的 `[DNS]` → `[TCP]` 建连过程；接着勾选「模拟局部网络 DNS 劫持」，同时保持「启用严格证书链校验」先关再开，观察当 DNS 把请求导向攻击者 IP `203.0.113.66` 时，TCP 握手本身会发生什么。',
       explorationGoal:

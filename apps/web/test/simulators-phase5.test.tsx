@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SIMULATOR_IDS } from '@fullstack-lab/shared';
 import { SIMULATOR_COMPONENTS } from '../src/simulators/registry';
+import DsaVisualizerSim from '../src/simulators/DsaVisualizerSim';
 import AgentTraceSim from '../src/simulators/AgentTraceSim';
 import ArchScaleSim from '../src/simulators/ArchScaleSim';
 import EventLoopSim from '../src/simulators/EventLoopSim';
@@ -173,5 +174,86 @@ describe('Phase 5 Wave A: all 16 simulators registered & interactive failure/nor
     expect(screen.getByText(/严重失陷/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '记录模拟快照到 Obsidian 笔记' }));
     expect(snap).toHaveBeenCalledWith(expect.stringContaining('mcp-sandbox'));
+  });
+
+  it('covers dsa-visualizer two-pointers, hash, stack, queue, heap, trie and graph presets', async () => {
+    const user = userEvent.setup();
+    const snap = vi.fn();
+
+    render(
+      <DsaVisualizerSim
+        presetId="dsa-two-pointers"
+        initialFailureMode="dsa-quadratic-scan"
+        onSnapshotToNote={snap}
+      />,
+    );
+    expect(screen.getByRole('button', { name: '故障注入：双重循环 O(n²)' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '常态：对撞双指针 O(n)' }));
+    await user.click(screen.getByRole('button', { name: '单步推进' }));
+    await user.click(screen.getByRole('button', { name: '记录模拟快照到 Obsidian 笔记' }));
+    expect(snap).toHaveBeenCalledWith(expect.stringContaining('two-pointers'));
+
+    cleanup();
+    render(
+      <DsaVisualizerSim
+        presetId="dsa-stack"
+        initialFailureMode="dsa-stack-overflow"
+        onSnapshotToNote={snap}
+      />,
+    );
+    expect(screen.getByText(/无深度上限/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'push (' }));
+    expect(screen.getByText(/Stack Overflow DoS/)).toBeInTheDocument();
+
+    cleanup();
+    render(<DsaVisualizerSim presetId="dsa-heap" onSnapshotToNote={snap} />);
+    await user.click(screen.getByRole('button', { name: 'push(0)' }));
+    expect(screen.getByText(/堆顶仍是最小值/)).toBeInTheDocument();
+
+    cleanup();
+    render(<DsaVisualizerSim presetId="dsa-trie" onSnapshotToNote={snap} />);
+    await user.click(screen.getByRole('button', { name: '查找前缀' }));
+    expect(screen.getByText(/app, apple, apply/)).toBeInTheDocument();
+
+    cleanup();
+    render(
+      <DsaVisualizerSim
+        presetId="dsa-graph"
+        initialFailureMode="dsa-graph-cycle"
+        onSnapshotToNote={snap}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: '访问下一节点' }));
+    await user.click(screen.getByRole('button', { name: '访问下一节点' }));
+    await user.click(screen.getByRole('button', { name: '访问下一节点' }));
+    await user.click(screen.getByRole('button', { name: '访问下一节点' }));
+    expect(screen.getByText(/检测到回到 A，依赖成环/)).toBeInTheDocument();
+
+    cleanup();
+    render(
+      <DsaVisualizerSim
+        presetId="dsa-hash"
+        initialFailureMode="dsa-hash-flood"
+        onSnapshotToNote={snap}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: '插入下一个键' }));
+    await user.click(screen.getByRole('button', { name: '插入下一个键' }));
+    await user.click(screen.getByRole('button', { name: '插入下一个键' }));
+    expect(screen.getByText(/Hash Flooding：全部键挤进 bucket 0/)).toBeInTheDocument();
+
+    cleanup();
+    render(
+      <DsaVisualizerSim
+        presetId="dsa-queue"
+        initialFailureMode="dsa-queue-unbounded"
+        onSnapshotToNote={snap}
+      />,
+    );
+    expect(screen.getByText(/无界积压/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '出队' }));
+    expect(screen.getByText(/shift\(\) 搬移了/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '记录模拟快照到 Obsidian 笔记' }));
+    expect(snap).toHaveBeenCalledWith(expect.stringContaining('queue'));
   });
 });

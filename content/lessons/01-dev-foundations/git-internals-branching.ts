@@ -110,6 +110,7 @@ const lesson: LessonBody = {
       title: '动手推演：在 Git DAG 模拟器观察分支指针移动与悬空节点',
       simulator: 'git-dag',
       presetId: 'git-branch-normal',
+      failureMode: 'git-detached-reset',
       prompt:
         '在常态模式下依次点击 `checkout main`、`git commit`、`checkout feature`、`git commit`，观察两个分支便利贴如何各自顺着 `parent` 生长而不打架；最后再点击 `git merge feature` 生成双父节点合流提交，并切换顶部「故障注入：误 reset 丢提交」观察指针回退后节点变红（悬空但仍在 `.git`）的样子。',
       explorationGoal:
