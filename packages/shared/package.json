@@ -3,10 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./schemas": {
+      "types": "./src/schema/index.ts",
+      "default": "./src/schema/index.ts"
+    },
+    "./learning": {
+      "types": "./src/learning/index.ts",
+      "default": "./src/learning/index.ts"
+    },
+    "./obsidian": {
+      "types": "./src/obsidian/exporter.ts",
+      "default": "./src/obsidian/exporter.ts"
     }
   },
   "scripts": {

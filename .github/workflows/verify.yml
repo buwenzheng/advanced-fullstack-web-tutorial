@@ -26,17 +26,26 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Format check
+        run: pnpm format:check
+
       - name: Lint
         run: pnpm lint
 
-      - name: Format check
-        run: pnpm format:check
+      - name: Check blueprint DAG and schema
+        run: pnpm blueprint:check
+
+      - name: Build content and web
+        run: pnpm build
+
+      - name: Check bundle budget
+        run: pnpm budget
 
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Check blueprint DAG and schema
-        run: pnpm blueprint:check
+      - name: Validate authored lessons
+        run: pnpm validate:all
 
       - name: Run workspace tests
         run: pnpm test

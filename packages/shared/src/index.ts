@@ -2,3 +2,8 @@ export * from './schema/simulator';
 export * from './schema/course';
 export * from './schema/learning';
 export * from './schema/sync';
+export * from './learning/review-scheduler';
+export * from './learning/review-queue';
+export * from './learning/lesson-progress';
+export * from './learning/report';
+export * from './obsidian/exporter';
