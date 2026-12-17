@@ -7,12 +7,15 @@ import {
   exportArchive,
   importArchive,
   loadLearningSnapshot,
+  completeLessonProgress,
   markLessonsPlacedOut,
   saveAdrRecord,
   saveCodeDraft,
   saveLessonProgress,
   saveNoteMarkdown,
+  saveSkillProgress,
 } from '../src/storage/db';
+import { createSkillProgress, markTransfer } from '@fullstack-lab/shared/learning';
 
 describe('IndexedDB storage layer', () => {
   afterEach(async () => {
@@ -115,5 +118,40 @@ describe('IndexedDB storage layer', () => {
     expect(restored.progress).toHaveLength(2);
     expect(restored.notes[0]?.markdown).toBe('chmod 600 私钥');
     expect(restored.adrs[0]?.chosen).toBe('CORS 仅放行 GitHub Pages 源');
+  });
+
+  it('reschedules first review to one day later after completing a lesson that already recorded transfer', async () => {
+    const startedAt = Date.now() - 3 * 60 * 60 * 1000;
+    await saveLessonProgress({
+      lessonId: 'cli-shell-filesystem',
+      startedAt,
+      completedAt: null,
+      placedOutAt: null,
+      completedActivities: ['transfer-1'],
+      lastActivityId: 'transfer-1',
+      confidence: 4,
+    });
+    await saveSkillProgress(
+      markTransfer(createSkillProgress('dev.cli-shell', startedAt), startedAt),
+    );
+
+    const before = await loadLearningSnapshot();
+    expect(before.reviews[0]?.dueAt).toBe(startedAt);
+
+    const completeAt = Date.now();
+    await completeLessonProgress({
+      lessonId: 'cli-shell-filesystem',
+      conceptId: 'dev.cli-shell',
+      allActivityIds: ['transfer-1'],
+      existingProgress: before.progress[0],
+      existingSkill: before.reviews[0],
+    });
+
+    const after = await loadLearningSnapshot();
+    expect(after.progress[0]?.completedAt).not.toBeNull();
+    expect(after.reviews[0]?.lastReviewedAt).toBeNull();
+    expect(after.reviews[0]?.dueAt).toBeGreaterThanOrEqual(
+      completeAt + 24 * 60 * 60 * 1000 - 5_000,
+    );
   });
 });

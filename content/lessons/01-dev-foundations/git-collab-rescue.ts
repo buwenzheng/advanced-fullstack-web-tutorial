@@ -111,7 +111,7 @@ git bisect reset               # 排查结束切回原分支`,
       presetId: 'git-branch-normal',
       failureMode: 'git-detached-reset',
       prompt:
-        '模拟器已自动注入「误执行 `git reset --hard HEAD~1`」故障现场：观察提交 `99dead` 为何显示“悬空（仍在 .git）”，并查看下方本地 `HEAD Reflog` 列表里留下的轨迹；随后点击「`reflog` 找回丢失提交」把 `99dead` 重新接回救援分支，再切到「常态分支创建与合并」练习一次完整 `merge`。',
+        '先在「常态分支创建与合并」走一遍 checkout / commit / merge；再点击「故障注入：误 reset 丢提交」，观察提交 `99dead` 为何显示“悬空（仍在 .git）”，并查看下方本地 `HEAD Reflog` 列表里留下的轨迹；随后点击「`reflog` 找回丢失提交」把 `99dead` 重新接回救援分支。',
       explorationGoal:
         '亲眼观察 `reset --hard` 只是把分支指针往后拨、并未瞬间销毁本地对象，并通过 `reflog` 记录把悬空提交重新挂载回活动分支。',
     },

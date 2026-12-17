@@ -48,20 +48,34 @@ export function ReviewPage() {
   const skillMap = new Map(snapshot.reviews.map((s) => [s.skillId, s]));
   const queue = buildReviewQueue(LESSONS, progressMap, skillMap, now, 20);
   const current = queue[0];
+  const currentLessonId = current?.lesson.id ?? null;
 
-  const [loaded, setLoaded] = useState<{ id: string; body: LessonBody | null } | null>(null);
+  const [loaded, setLoaded] = useState<{
+    id: string;
+    body: LessonBody | null;
+    error: string | null;
+  } | null>(null);
   const [revealedTitle, setRevealedTitle] = useState(false);
 
   useEffect(() => {
     let active = true;
-    if (!current) return;
-    void loadLessonBody(current.lesson.id).then((body) => {
-      if (active) setLoaded({ id: current.lesson.id, body });
-    });
+    if (!currentLessonId) return;
+    void loadLessonBody(currentLessonId)
+      .then((body) => {
+        if (active) setLoaded({ id: currentLessonId, body, error: null });
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setLoaded({
+          id: currentLessonId,
+          body: null,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      });
     return () => {
       active = false;
     };
-  }, [current]);
+  }, [currentLessonId]);
 
   if (!current) {
     return (
@@ -77,7 +91,10 @@ export function ReviewPage() {
   }
 
   const stage = STAGE_MAP.get(current.lesson.stage);
-  const body = loaded?.id === current.lesson.id ? loaded.body : null;
+  const currentLoad = loaded?.id === current.lesson.id ? loaded : null;
+  const loadError = currentLoad?.error ?? null;
+  const loadingBody = currentLoad === null;
+  const body = currentLoad?.body ?? null;
   const reviewQ = body?.review.questions[0];
   const diffAct = body?.activities.find((a) => a.kind === 'diff');
   const auditAct = body?.activities.find((a) => a.kind === 'audit');
@@ -133,7 +150,11 @@ export function ReviewPage() {
       </section>
 
       <section className="rounded-2xl border border-line bg-surface p-6 space-y-5">
-        {reviewQ ? (
+        {loadingBody ? (
+          <p className="text-sm text-muted">正在加载复习题目...</p>
+        ) : loadError ? (
+          <p className="text-sm text-danger">复习题目加载失败：{loadError}</p>
+        ) : reviewQ ? (
           <OptionQuestion
             key={`${current.lesson.id}:${reviewQ.id}`}
             prompt={reviewQ.prompt}

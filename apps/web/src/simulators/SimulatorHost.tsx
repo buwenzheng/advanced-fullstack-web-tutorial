@@ -15,15 +15,13 @@ export function SimulatorHost({
 }) {
   const entry = SIMULATOR_REGISTRY_MAP.get(simulatorId);
   const LazySim = SIMULATOR_COMPONENTS[simulatorId];
-  const initialMode = failureMode ? 'failure' : 'normal';
-  const [activeMode, setActiveMode] = useState<'normal' | 'failure'>(initialMode);
+  const [activeMode, setActiveMode] = useState<'normal' | 'failure'>('normal');
 
   if (LazySim) {
     return (
       <Suspense fallback={<div className="p-4 text-xs text-muted">正在加载交互模拟器...</div>}>
         <LazySim
           {...(presetId ? { presetId } : {})}
-          {...(failureMode ? { initialFailureMode: failureMode } : {})}
           {...(onSnapshotToNote ? { onSnapshotToNote } : {})}
         />
       </Suspense>

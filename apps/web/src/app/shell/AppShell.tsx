@@ -130,9 +130,9 @@ export function AppShell() {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 lg:flex-row">
         {!prefs.sidebarCollapsed && (
-          <aside className="hidden w-64 shrink-0 flex-col gap-5 lg:flex" aria-label="主导航">
+          <aside className="flex w-full shrink-0 flex-col gap-5 lg:w-64" aria-label="主导航">
             <nav className="space-y-1 rounded-xl border border-line bg-surface p-2">
               <NavLink to="/" end className={navLinkClass}>
                 <span>首页控制台</span>

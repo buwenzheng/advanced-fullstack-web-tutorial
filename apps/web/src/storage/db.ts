@@ -338,6 +338,15 @@ export async function completeLessonProgress(input: {
     seeded.intervalIndex = 1;
     await tx.objectStore('reviews').put(seeded);
     dirtySet.add(`review:${input.conceptId}`);
+  } else if (prevSkill.lastReviewedAt === null) {
+    await tx.objectStore('reviews').put({
+      ...prevSkill,
+      dueAt: now + 24 * 60 * 60 * 1000,
+      intervalIndex: Math.max(prevSkill.intervalIndex, 1),
+      version: prevSkill.version + 1,
+      updatedAt: now,
+    });
+    dirtySet.add(`review:${input.conceptId}`);
   }
 
   await tx.objectStore('sync_meta').put({

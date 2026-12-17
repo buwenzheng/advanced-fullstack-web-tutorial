@@ -149,6 +149,11 @@ describe('LessonRoom activities and ReviewPage scoring', () => {
 
     render(<RouterProvider router={router} />);
 
+    const stepButton = screen.getByRole('button', { name: /1\. 先猜再测/ });
+    expect(stepButton).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /1\. 先猜再测/ })).not.toBeInTheDocument();
+    await user.click(stepButton);
+
     // Audit activity
     await user.click(screen.getAllByRole('button', { name: '保留' })[0]!);
     await user.click(screen.getAllByRole('button', { name: '驳回' })[1]!);

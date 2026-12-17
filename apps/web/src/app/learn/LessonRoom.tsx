@@ -167,10 +167,16 @@ export function LessonRoom({
             const done = completedSet.has(act.id);
             const focused = activeIndex === i;
             return (
-              <a
+              <button
                 key={act.id}
-                href={`#activity-${act.id}`}
-                onClick={() => setActiveIndex(i)}
+                type="button"
+                onClick={() => {
+                  setActiveIndex(i);
+                  const target = document.getElementById(`activity-${act.id}`);
+                  if (target && typeof target.scrollIntoView === 'function') {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
+                }}
                 className={`rounded-lg border px-2.5 py-1 text-xs transition-colors ${
                   done
                     ? 'border-success/60 bg-success-soft text-success'
@@ -180,7 +186,7 @@ export function LessonRoom({
                 }`}
               >
                 {i + 1}. {KIND_LABELS[act.kind]}
-              </a>
+              </button>
             );
           })}
         </nav>

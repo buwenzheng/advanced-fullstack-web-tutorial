@@ -54,16 +54,29 @@ export function LearnPage() {
   const { snapshot, loading: snapshotLoading } = useLearningSnapshot();
   const { pushToast } = useToast();
 
-  const [loaded, setLoaded] = useState<{ id: string; body: LessonBody | null } | null>(null);
+  const [loaded, setLoaded] = useState<{
+    id: string;
+    body: LessonBody | null;
+    error: string | null;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
     if (!lessonId) return;
-    void loadLessonBody(lessonId).then((body) => {
-      if (active) {
-        setLoaded({ id: lessonId, body });
-      }
-    });
+    void loadLessonBody(lessonId)
+      .then((body) => {
+        if (active) {
+          setLoaded({ id: lessonId, body, error: null });
+        }
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setLoaded({
+          id: lessonId,
+          body: null,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      });
     return () => {
       active = false;
     };
@@ -81,8 +94,10 @@ export function LearnPage() {
     );
   }
 
-  const loadingBody = loaded?.id !== summary.id || snapshotLoading;
-  const body = loaded?.id === summary.id ? loaded.body : null;
+  const currentLoad = loaded?.id === summary.id ? loaded : null;
+  const loadError = currentLoad?.error ?? null;
+  const loadingBody = (currentLoad === null || snapshotLoading) && loadError === null;
+  const body = currentLoad?.body ?? null;
   const progressMap = new Map(snapshot.progress.map((p) => [p.lessonId, p]));
   const progress = progressMap.get(summary.id);
   const skill = snapshot.reviews.find((s) => s.skillId === summary.concept);
@@ -122,9 +137,11 @@ export function LearnPage() {
             <button
               type="button"
               onClick={() =>
-                void downloadLessonObsidianNote(summary.id).then((name) =>
-                  pushToast(`已下载 ${name}`, 'success'),
-                )
+                void downloadLessonObsidianNote(summary.id)
+                  .then((name) => pushToast(`已下载 ${name}`, 'success'))
+                  .catch((e: unknown) =>
+                    pushToast(e instanceof Error ? e.message : String(e), 'error'),
+                  )
               }
               className="rounded-lg border border-line bg-surface-elevated px-3 py-1.5 text-xs font-medium text-ink hover:border-accent"
             >
@@ -151,6 +168,10 @@ export function LearnPage() {
       {loadingBody ? (
         <div className="rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
           正在加载课室交互模块...
+        </div>
+      ) : loadError ? (
+        <div className="rounded-2xl border border-danger bg-danger-soft p-6 text-sm text-danger">
+          课室模块加载失败：{loadError}
         </div>
       ) : body ? (
         <LessonRoom

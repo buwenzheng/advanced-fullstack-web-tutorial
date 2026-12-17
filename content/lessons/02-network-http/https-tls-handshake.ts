@@ -99,7 +99,7 @@ const lesson: LessonBody = {
       presetId: 'net-tls-normal',
       failureMode: 'net-mitm-failure',
       prompt:
-        '模拟器已自动切入「攻击：伪造证书 + 禁用校验」模式，先观察为什么 `[APP]` 阶段 Cookie 与 Token 会被中间人明文截获；接着勾选下方「启用严格证书链校验 (`rejectUnauthorized=true`)」，观察 TLS 客户端如何在建立应用连接前果断熔断；最后切回「常态 HTTPS 1.3 校验」保存对比快照。',
+        '先在「常态 HTTPS 1.3 校验」看清证书链与加密通道；再点击「攻击：伪造证书 + 禁用校验」，观察为什么 `[APP]` 阶段 Cookie 与 Token 会被中间人明文截获；接着勾选下方「启用严格证书链校验 (`rejectUnauthorized=true`)」，观察 TLS 客户端如何在建立应用连接前果断熔断，并保存对比快照。',
       explorationGoal:
         '对比“假证书 + 关闭校验（明文泄密）”与“假证书 + 严格校验（`ERR_TLS_CERT_ALTNAME_INVALID` 熔断阻止）”在 `[TLS]` 和 `[APP]` 阶段的状态差异。',
     },

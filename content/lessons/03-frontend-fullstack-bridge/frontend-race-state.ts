@@ -126,7 +126,7 @@ async function search(query: string) {
       presetId: 'race-guarded',
       failureMode: 'race-stale-overwrite',
       prompt:
-        '在默认开启的「故障注入：裸 fetch 乱序覆盖」模式下点击「重现快敲搜索乱序响应 (800ms vs 100ms)」，观察 t=800ms 时画面如何被旧词 `"r"` 反向污染；然后切换到「常态 AbortController 护航」再次触发，看清 `abort(#1)` 如何稳住 `"react"` 画面。',
+        '先在「常态 AbortController 护航」点击「重现快敲搜索乱序响应 (800ms vs 100ms)」，看清 `abort(#1)` 如何稳住 `"react"` 画面；再切换到「故障注入：裸 fetch 乱序覆盖」再次触发，观察 t=800ms 时画面如何被旧词 `"r"` 反向污染。',
       explorationGoal:
         '验证乱序响应的时间线差异并记录模拟快照到笔记，明确 AbortError 应静默忽略而不污染状态机。',
     },

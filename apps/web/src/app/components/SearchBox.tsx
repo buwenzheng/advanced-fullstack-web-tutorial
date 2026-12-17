@@ -65,6 +65,10 @@ export function SearchBox() {
         id="global-lesson-search"
         ref={inputRef}
         type="search"
+        role="combobox"
+        aria-expanded={open && query.trim().length > 0}
+        aria-controls="global-lesson-search-results"
+        aria-autocomplete="list"
         value={query}
         onFocus={() => {
           ensureLoaded();
@@ -80,6 +84,7 @@ export function SearchBox() {
       />
       {open && query.trim().length > 0 && (
         <div
+          id="global-lesson-search-results"
           role="listbox"
           aria-label="课程搜索结果"
           className="absolute right-0 left-0 z-40 mt-1.5 max-h-96 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-xl"
@@ -96,6 +101,8 @@ export function SearchBox() {
                 <button
                   key={entry.id}
                   type="button"
+                  role="option"
+                  aria-selected="false"
                   onClick={() => {
                     setOpen(false);
                     void navigate(`/learn/${entry.id}`);

@@ -33,13 +33,15 @@ describe('AppShell and Phase 1 pages', () => {
 
     expect(screen.getByText('108')).toBeInTheDocument();
     expect(screen.getByText('学习阶段路径（13 个阶段）')).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: '主导航' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '交错复习队列' })).toBeInTheDocument();
 
     // Switch to security track
     await user.click(screen.getByRole('button', { name: '安全攻防专题' }));
     expect(screen.getByText(/当前专题共/)).toBeInTheDocument();
 
     // Search for SSRF
-    const searchInput = screen.getByRole('searchbox');
+    const searchInput = screen.getByRole('combobox', { name: '搜索 108 节课程或知识点' });
     await user.type(searchInput, 'SSRF');
     await waitFor(() => {
       expect(screen.getByText(/SSRF 服务端请求伪造/)).toBeInTheDocument();

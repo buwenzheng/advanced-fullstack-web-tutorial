@@ -5,6 +5,7 @@ import CliShellSandboxSim from '../src/simulators/CliShellSandboxSim';
 import DsaVisualizerSim from '../src/simulators/DsaVisualizerSim';
 import QueryPlanSim from '../src/simulators/QueryPlanSim';
 import SecuritySandboxSim from '../src/simulators/SecuritySandboxSim';
+import { SimulatorHost } from '../src/simulators/SimulatorHost';
 
 describe('Phase 3 interactive simulators', () => {
   afterEach(() => {
@@ -45,6 +46,19 @@ describe('Phase 3 interactive simulators', () => {
 
     await user.click(screen.getByRole('button', { name: '记录模拟快照到 Obsidian 笔记' }));
     expect(onSnapshot).toHaveBeenCalledWith(expect.stringContaining('dsa-visualizer'));
+  });
+
+  it('opens lesson simulators in the normal preset even when a failureMode is registered', async () => {
+    render(
+      <SimulatorHost
+        simulatorId="query-plan"
+        presetId="plan-index-seek"
+        failureMode="plan-seq-scan"
+      />,
+    );
+
+    expect(await screen.findByText(/SCAN docs_fts VIRTUAL TABLE/)).toBeInTheDocument();
+    expect(screen.queryByText(/SCAN TABLE docs/)).not.toBeInTheDocument();
   });
 
   it('compares FTS5 BM25 vs leading wildcard scan in QueryPlanSim', async () => {
