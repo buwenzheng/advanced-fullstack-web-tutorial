@@ -10,7 +10,7 @@ import type {
   SkillProgressRecord,
   Stage,
 } from '@fullstack-lab/shared';
-import { SOURCE_MAP } from '@/course/catalog';
+import { SOURCE_MAP } from '@/course/catalog-extras';
 import {
   appendAttemptSummary,
   appendNoteSnapshot,

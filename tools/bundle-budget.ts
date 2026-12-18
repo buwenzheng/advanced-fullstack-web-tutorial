@@ -17,6 +17,9 @@ const FORBIDDEN_PRELOAD_PREFIXES = [
   'obsidian-vault-',
   'ObsidianExportModal-',
   'search-index-',
+  'catalog-extras-',
+  'lesson-loaders-',
+  'placements-',
 ];
 
 function kb(bytes: number): number {

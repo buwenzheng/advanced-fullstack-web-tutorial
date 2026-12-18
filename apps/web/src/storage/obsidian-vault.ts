@@ -5,15 +5,8 @@ import {
   renderVaultFiles,
 } from '@fullstack-lab/shared/obsidian';
 import type { LessonBody } from '@fullstack-lab/shared';
-import {
-  CAPSTONE,
-  CONCEPTS,
-  LESSON_MAP,
-  LESSONS,
-  loadLessonBody,
-  STAGE_MAP,
-  STAGES,
-} from '@/course/catalog';
+import { CONCEPTS, LESSON_MAP, LESSONS, loadLessonBody, STAGE_MAP, STAGES } from '@/course/catalog';
+import { CAPSTONE } from '@/course/catalog-extras';
 import { getSyncMeta, loadLearningSnapshot, setSyncMeta } from './db';
 
 export interface VaultDirectoryHandle {

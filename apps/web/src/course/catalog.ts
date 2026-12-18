@@ -1,15 +1,12 @@
 import type {
-  CapstoneProject,
   Concept,
   LessonBody,
   LessonSummary,
-  Source,
   Stage,
   StageId,
   TrackId,
 } from '@fullstack-lab/shared';
 import rawCatalog from '@generated/catalog.json';
-import { LESSON_LOADERS } from '@generated/lesson-loaders';
 
 export interface SearchEntry {
   id: string;
@@ -27,8 +24,6 @@ interface CatalogPayload {
   stages: Stage[];
   lessons: LessonSummary[];
   concepts: Concept[];
-  sources: Source[];
-  capstone: CapstoneProject;
   authoredLessonIds: string[];
 }
 
@@ -37,15 +32,13 @@ const catalog = rawCatalog as CatalogPayload;
 export const STAGES: Stage[] = catalog.stages;
 export const LESSONS: LessonSummary[] = catalog.lessons;
 export const CONCEPTS: Concept[] = catalog.concepts;
-export const SOURCES: Source[] = catalog.sources;
-export const CAPSTONE: CapstoneProject = catalog.capstone;
 export const AUTHORED_LESSON_IDS = new Set<string>(catalog.authoredLessonIds);
 
 export const STAGE_MAP = new Map<StageId, Stage>(STAGES.map((s) => [s.id, s]));
 export const LESSON_MAP = new Map<string, LessonSummary>(LESSONS.map((l) => [l.id, l]));
-export const SOURCE_MAP = new Map<string, Source>(SOURCES.map((s) => [s.id, s]));
 
 let cachedSearchIndex: SearchEntry[] | null = null;
+let cachedLessonLoaders: Record<string, () => Promise<{ default: LessonBody }>> | null = null;
 
 export async function loadSearchIndex(): Promise<SearchEntry[]> {
   if (cachedSearchIndex) return cachedSearchIndex;
@@ -55,7 +48,11 @@ export async function loadSearchIndex(): Promise<SearchEntry[]> {
 }
 
 export async function loadLessonBody(lessonId: string): Promise<LessonBody | null> {
-  const loader = LESSON_LOADERS[lessonId];
+  if (!cachedLessonLoaders) {
+    const mod = await import('@generated/lesson-loaders');
+    cachedLessonLoaders = mod.LESSON_LOADERS;
+  }
+  const loader = cachedLessonLoaders[lessonId];
   if (!loader) return null;
   const mod = await loader();
   return mod.default;

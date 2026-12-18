@@ -178,7 +178,10 @@ export function ReviewPage() {
           <div className="space-y-2 text-sm text-ink">
             <div className="font-semibold">口述/心智回忆检查：</div>
             <p className="text-muted">
-              回想「{current.lesson.title}」的核心机制与反模式边界：{current.lesson.lede}
+              {revealedTitle
+                ? `回想「${current.lesson.title}」的核心机制与反模式边界：`
+                : '回想本课的核心机制与反模式边界（先自行复述，需要线索可点右上角查看来源）：'}
+              {current.lesson.lede}
             </p>
           </div>
         )}

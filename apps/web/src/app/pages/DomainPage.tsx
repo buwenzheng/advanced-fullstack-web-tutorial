@@ -1,18 +1,15 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { isLessonDone, missingPrerequisites } from '@fullstack-lab/shared/learning';
+import { missingPrerequisites } from '@fullstack-lab/shared/learning';
 import { AUTHORED_LESSON_IDS, CONCEPTS, LESSONS, STAGE_MAP } from '@/course/catalog';
-import { markLessonsPlacedOut } from '@/storage/db';
 import { useLearningSnapshot } from '@/storage/hooks';
-import { useToast } from '../components/toast-context';
+import { PlacementCard } from '../components/PlacementCard';
 
 export function DomainPage() {
   const { domainId } = useParams();
   const stage = domainId ? STAGE_MAP.get(domainId as never) : undefined;
   const { snapshot } = useLearningSnapshot();
-  const { pushToast } = useToast();
   const [placementOpen, setPlacementOpen] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   if (!stage) {
     return (
@@ -28,29 +25,6 @@ export function DomainPage() {
 
   const stageLessons = LESSONS.filter((l) => l.stage === stage.id);
   const progressMap = new Map(snapshot.progress.map((p) => [p.lessonId, p]));
-
-  const toggleLesson = (id: string) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
-  const handleConfirmPlacement = async () => {
-    if (selectedIds.size === 0) {
-      pushToast('请先勾选你已扎实掌握的课时', 'info');
-      return;
-    }
-    const items = stageLessons
-      .filter((l) => selectedIds.has(l.id))
-      .map((l) => ({ lessonId: l.id, conceptId: l.concept }));
-    await markLessonsPlacedOut(items);
-    setPlacementOpen(false);
-    setSelectedIds(new Set());
-    pushToast(`已将 ${items.length} 节已掌握课程标记为摸底通过并加入复习队列`, 'success');
-  };
 
   return (
     <div className="space-y-6">
@@ -68,7 +42,7 @@ export function DomainPage() {
             onClick={() => setPlacementOpen((v) => !v)}
             className="rounded-xl border border-accent bg-accent-soft px-3.5 py-2 text-xs font-semibold text-accent hover:bg-accent hover:text-canvas"
           >
-            {placementOpen ? '收起摸底跳级卡' : '阶段摸底跳级（已有基础可跳过）'}
+            {placementOpen ? '收起摸底诊断卡' : '阶段摸底跳级（已有基础可跳过）'}
           </button>
         </div>
 
@@ -88,62 +62,12 @@ export function DomainPage() {
         </div>
 
         {placementOpen && (
-          <div className="mt-5 rounded-xl border border-accent/50 bg-surface-elevated p-4">
-            <h2 className="text-sm font-bold text-ink">阶段入门摸底核对（Placement Check）</h2>
-            <p className="mt-1 text-xs text-muted">
-              如果你在工作中已熟练掌握本阶段某些机制，勾选对应课时可直接标记“摸底通过”并纳入隔天交错复习队列（防止遗忘），无需重复刷基础题。
-            </p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {stageLessons.map((lesson) => {
-                const alreadyDone = isLessonDone(progressMap.get(lesson.id));
-                const checked = selectedIds.has(lesson.id);
-                const inputId = `placement-${lesson.id}`;
-                return (
-                  <div
-                    key={lesson.id}
-                    className={`flex items-start gap-2 rounded-lg border p-2.5 text-xs ${
-                      alreadyDone
-                        ? 'border-line bg-surface opacity-60'
-                        : checked
-                          ? 'border-accent bg-accent-soft'
-                          : 'border-line bg-surface'
-                    }`}
-                  >
-                    <input
-                      id={inputId}
-                      type="checkbox"
-                      disabled={alreadyDone}
-                      checked={alreadyDone || checked}
-                      onChange={() => toggleLesson(lesson.id)}
-                      className="mt-0.5"
-                    />
-                    <label htmlFor={inputId} className="cursor-pointer">
-                      <strong className="text-ink">
-                        {String(lesson.order).padStart(3, '0')} · {lesson.title}
-                      </strong>
-                      <span className="block text-muted">{lesson.lede}</span>
-                    </label>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="mt-3 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setPlacementOpen(false)}
-                className="rounded-lg border border-line px-3 py-1.5 text-xs text-muted hover:text-ink"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleConfirmPlacement()}
-                className="rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-canvas hover:bg-accent-hover"
-              >
-                确认跳过并加入复习队列
-              </button>
-            </div>
-          </div>
+          <PlacementCard
+            key={stage.id}
+            stageId={stage.id}
+            progressMap={progressMap}
+            onClose={() => setPlacementOpen(false)}
+          />
         )}
       </section>
 

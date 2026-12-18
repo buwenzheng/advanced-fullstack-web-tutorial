@@ -70,33 +70,90 @@ const lesson: LessonBody = {
     {
       id: 'code-scope',
       kind: 'code',
-      title: '动手：作用域与哈希门禁',
+      title: '动手：MCP 清单哈希、作用域与路径边界校验器',
       prompt:
-        '实现 `allow_mcp_call(required_scope, granted_scopes, expected_hash, actual_hash)` / `allowMcpCall`：仅当 `required_scope` 在已授予列表中，且两个哈希相等时返回 True。',
-      hints: ['缺权限或哈希不一致都拒绝。', '不要在失败时降级放行。'],
+        '实现 `evaluate_mcp_call(tool_name, required_scope, granted_scopes, pinned_manifest, incoming_hash, path_arg, allowed_root)` / `evaluateMcpCall`：按顺序检查 1) 工具名是否在已批准 `pinned_manifest` 且哈希一致，否则返回 `"deny_manifest"`；2) `required_scope` 是否在 `granted_scopes` 中，否则返回 `"deny_scope"`；3) 若传入 `path_arg`，禁止含 `..` 且去掉结尾 `/` 后必须位于 `allowed_root` 目录前缀下（防如 `/vault-evil` 前缀绕过），否则返回 `"deny_path"`；全部通过返回 `"allow"`。',
+      hints: [
+        '前缀匹配要加上斜杠边界，防止 /vault-secret 绕过 /vault。',
+        '先校验工具清单指纹再查权限与路径，防止 Rug Pull 攻击。',
+      ],
       python: {
-        starter: `def allow_mcp_call(required_scope, granted_scopes, expected_hash, actual_hash):
-    return True
+        starter: `def evaluate_mcp_call(tool_name, required_scope, granted_scopes, pinned_manifest, incoming_hash, path_arg, allowed_root):
+    return "allow"
 `,
-        tests: `assert allow_mcp_call("notes:read", ["notes:read"], "abc", "abc") is True
-assert allow_mcp_call("notes:write", ["notes:read"], "abc", "abc") is False
-assert allow_mcp_call("notes:read", ["notes:read"], "abc", "xyz") is False
+        tests: `manifest = {"read_note": "sha256:aaa"}
+assert evaluate_mcp_call("read_note", "notes:read", ["notes:read"], manifest, "sha256:aaa", "/vault/a.md", "/vault") == "allow"
+assert evaluate_mcp_call("read_note", "notes:read", ["notes:read"], manifest, "sha256:zzz", "/vault/a.md", "/vault") == "deny_manifest"
+assert evaluate_mcp_call("read_note", "notes:write", ["notes:read"], manifest, "sha256:aaa", "/vault/a.md", "/vault") == "deny_scope"
+assert evaluate_mcp_call("read_note", "notes:read", ["notes:read"], manifest, "sha256:aaa", "/vault/../etc/passwd", "/vault") == "deny_path"
+assert evaluate_mcp_call("read_note", "notes:read", ["notes:read"], manifest, "sha256:aaa", "/vault-evil/x.md", "/vault") == "deny_path"
 `,
-        solution: `def allow_mcp_call(required_scope, granted_scopes, expected_hash, actual_hash):
-    return required_scope in granted_scopes and expected_hash == actual_hash
+        solution: `def evaluate_mcp_call(tool_name, required_scope, granted_scopes, pinned_manifest, incoming_hash, path_arg, allowed_root):
+    if pinned_manifest.get(tool_name) != incoming_hash:
+        return "deny_manifest"
+    if required_scope not in granted_scopes:
+        return "deny_scope"
+    if path_arg is not None:
+        root = allowed_root.rstrip("/")
+        segs = path_arg.split("/")
+        if not path_arg.startswith(root + "/") or ".." in segs:
+            return "deny_path"
+    return "allow"
 `,
       },
       js: {
-        starter: `function allowMcpCall(requiredScope, grantedScopes, expectedHash, actualHash) {
-  return true;
+        starter: `function evaluateMcpCall(
+  toolName,
+  requiredScope,
+  grantedScopes,
+  pinnedManifest,
+  incomingHash,
+  pathArg,
+  allowedRoot,
+) {
+  return 'allow';
 }
 `,
-        tests: `if (allowMcpCall('notes:read', ['notes:read'], 'abc', 'abc') !== true) throw new Error('ok');
-if (allowMcpCall('notes:write', ['notes:read'], 'abc', 'abc') !== false) throw new Error('scope');
-if (allowMcpCall('notes:read', ['notes:read'], 'abc', 'xyz') !== false) throw new Error('hash');
+        tests: `const manifest = { read_note: 'sha256:aaa' };
+if (evaluateMcpCall('read_note', 'notes:read', ['notes:read'], manifest, 'sha256:aaa', '/vault/a.md', '/vault') !== 'allow') {
+  throw new Error('ok');
+}
+if (evaluateMcpCall('read_note', 'notes:read', ['notes:read'], manifest, 'sha256:zzz', '/vault/a.md', '/vault') !== 'deny_manifest') {
+  throw new Error('manifest');
+}
+if (evaluateMcpCall('read_note', 'notes:write', ['notes:read'], manifest, 'sha256:aaa', '/vault/a.md', '/vault') !== 'deny_scope') {
+  throw new Error('scope');
+}
+if (evaluateMcpCall('read_note', 'notes:read', ['notes:read'], manifest, 'sha256:aaa', '/vault/../etc/passwd', '/vault') !== 'deny_path') {
+  throw new Error('traversal');
+}
+if (evaluateMcpCall('read_note', 'notes:read', ['notes:read'], manifest, 'sha256:aaa', '/vault-evil/x.md', '/vault') !== 'deny_path') {
+  throw new Error('prefix bypass');
+}
 `,
-        solution: `function allowMcpCall(requiredScope, grantedScopes, expectedHash, actualHash) {
-  return grantedScopes.includes(requiredScope) && expectedHash === actualHash;
+        solution: `function evaluateMcpCall(
+  toolName,
+  requiredScope,
+  grantedScopes,
+  pinnedManifest,
+  incomingHash,
+  pathArg,
+  allowedRoot,
+) {
+  if (pinnedManifest[toolName] !== incomingHash) {
+    return 'deny_manifest';
+  }
+  if (!grantedScopes.includes(requiredScope)) {
+    return 'deny_scope';
+  }
+  if (pathArg !== null && pathArg !== undefined) {
+    const root = allowedRoot.replace(/\\/+$/, '');
+    const segs = pathArg.split('/');
+    if (!pathArg.startsWith(root + '/') || segs.includes('..')) {
+      return 'deny_path';
+    }
+  }
+  return 'allow';
 }
 `,
       },

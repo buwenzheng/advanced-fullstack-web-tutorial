@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { LessonBodySchema, type LessonBody } from '@fullstack-lab/shared';
 import { CAPSTONE, CONCEPTS, LESSONS, STAGES } from '../content/blueprint';
+import { STAGE_PLACEMENTS } from '../content/placements';
 import { SOURCES } from '../content/sources';
 import { stageDirName } from './lib/lesson-runner';
 
@@ -90,9 +91,12 @@ async function main(): Promise<void> {
     stages: STAGES,
     lessons: LESSONS,
     concepts: CONCEPTS,
+    authoredLessonIds: authoredIds,
+  };
+
+  const catalogExtras = {
     sources: SOURCES,
     capstone: CAPSTONE,
-    authoredLessonIds: authoredIds,
   };
 
   const searchIndex = LESSONS.map((l) => ({
@@ -110,6 +114,16 @@ async function main(): Promise<void> {
   fs.writeFileSync(
     path.join(generatedDir, 'catalog.json'),
     JSON.stringify(catalog, null, 2) + '\n',
+    'utf-8',
+  );
+  fs.writeFileSync(
+    path.join(generatedDir, 'catalog-extras.json'),
+    JSON.stringify(catalogExtras, null, 2) + '\n',
+    'utf-8',
+  );
+  fs.writeFileSync(
+    path.join(generatedDir, 'placements.json'),
+    JSON.stringify(STAGE_PLACEMENTS, null, 2) + '\n',
     'utf-8',
   );
   fs.writeFileSync(

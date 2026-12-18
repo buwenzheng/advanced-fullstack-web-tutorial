@@ -63,6 +63,16 @@ const lesson: LessonBody = {
       ],
     },
     {
+      id: 'sim-bottleneck-scale',
+      kind: 'simulator',
+      title: '推演：限流保护 vs 无熔断重试雪崩',
+      simulator: 'arch-scale',
+      presetId: 'arch-healthy',
+      failureMode: 'arch-retry-storm',
+      prompt: '对比下游出现慢查询/抖动时，开启限流与熔断保护，与盲目放任客户端重试放大队列的区别。',
+      explorationGoal: '确认下游瓶颈未解除前，单纯加并发或无保护重试只会扩大 P99 尾延迟与错误率。',
+    },
+    {
       id: 'incident-p99',
       kind: 'incident',
       title: '排障：活动开始后的尾延迟',

@@ -100,35 +100,56 @@ const lesson: LessonBody = {
     {
       id: 'code-tdd-gate',
       kind: 'code',
-      title: '动手：失败测试才能驱动实现',
+      title: '动手：防假绿灯的 PR 测试契约校验',
       prompt:
-        '实现 `tdd_ready(starter_failed, solution_passed, assertions_unchanged)` / `tddReady`：仅当起始实现失败、参考实现通过、且断言未被改松时返回 True。',
-      hints: ['三个条件都要满足。', '任一为假都拒绝。'],
+        '实现 `verify_pr_gate(starter_failed, solution_passed, base_assertions, pr_assertions)` / `verifyPrGate`：只有同时满足 1) `starter_failed` 且 `solution_passed` 为真；2) `base_assertions` 中的每条原始断言一字不差地保留在 `pr_assertions` 中；3) `pr_assertions` 不含 `"toBeDefined"`、`"assert True"`、`"skip"` 等弱放水标记时，才返回 True。',
+      hints: [
+        '逐条检查基准断言是否完整保留（防止删掉或改松）。',
+        '新加的测试如果包含放水关键字同样拒绝。',
+      ],
       python: {
-        starter: `def tdd_ready(starter_failed, solution_passed, assertions_unchanged):
+        starter: `def verify_pr_gate(starter_failed, solution_passed, base_assertions, pr_assertions):
     return True
 `,
-        tests: `assert tdd_ready(True, True, True) is True
-assert tdd_ready(False, True, True) is False
-assert tdd_ready(True, False, True) is False
-assert tdd_ready(True, True, False) is False
+        tests: `base = ["expect(canRead('ann', bob)).toBe(false)"]
+assert verify_pr_gate(True, True, base, base + ["expect(canRead('ann', ann)).toBe(true)"]) is True
+assert verify_pr_gate(False, True, base, base) is False
+assert verify_pr_gate(True, True, base, ["expect(canRead('ann', bob)).toBeDefined()"]) is False
+assert verify_pr_gate(True, True, base, base + ["test.skip('slow')"]) is False
 `,
-        solution: `def tdd_ready(starter_failed, solution_passed, assertions_unchanged):
-    return bool(starter_failed and solution_passed and assertions_unchanged)
+        solution: `def verify_pr_gate(starter_failed, solution_passed, base_assertions, pr_assertions):
+    if not (starter_failed and solution_passed):
+        return False
+    pr_set = set(pr_assertions)
+    if any(item not in pr_set for item in base_assertions):
+        return False
+    weak_tokens = ("toBeDefined", "assert True", ".skip")
+    return not any(tok in line for line in pr_assertions for tok in weak_tokens)
 `,
       },
       js: {
-        starter: `function tddReady(starterFailed, solutionPassed, assertionsUnchanged) {
+        starter: `function verifyPrGate(starterFailed, solutionPassed, baseAssertions, prAssertions) {
   return true;
 }
 `,
-        tests: `if (tddReady(true, true, true) !== true) throw new Error('ok');
-if (tddReady(false, true, true) !== false) throw new Error('starter');
-if (tddReady(true, false, true) !== false) throw new Error('solution');
-if (tddReady(true, true, false) !== false) throw new Error('assert');
+        tests: `const base = ["expect(canRead('ann', bob)).toBe(false)"];
+if (verifyPrGate(true, true, base, [...base, "expect(canRead('ann', ann)).toBe(true)"]) !== true) {
+  throw new Error('ok');
+}
+if (verifyPrGate(false, true, base, base) !== false) throw new Error('starter');
+if (verifyPrGate(true, true, base, ["expect(canRead('ann', bob)).toBeDefined()"]) !== false) {
+  throw new Error('weakened');
+}
+if (verifyPrGate(true, true, base, [...base, "test.skip('slow')"]) !== false) {
+  throw new Error('skip');
+}
 `,
-        solution: `function tddReady(starterFailed, solutionPassed, assertionsUnchanged) {
-  return Boolean(starterFailed && solutionPassed && assertionsUnchanged);
+        solution: `function verifyPrGate(starterFailed, solutionPassed, baseAssertions, prAssertions) {
+  if (!starterFailed || !solutionPassed) return false;
+  const prSet = new Set(prAssertions);
+  if (baseAssertions.some((item) => !prSet.has(item))) return false;
+  const weakTokens = ['toBeDefined', 'assert True', '.skip'];
+  return !prAssertions.some((line) => weakTokens.some((tok) => line.includes(tok)));
 }
 `,
       },

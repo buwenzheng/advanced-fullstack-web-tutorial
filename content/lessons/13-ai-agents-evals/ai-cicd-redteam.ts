@@ -105,35 +105,73 @@ const lesson: LessonBody = {
     {
       id: 'code-gate',
       kind: 'code',
-      title: '动手：红队失败即阻断',
+      title: '动手：多维 Eval 与红队零容忍发布门禁',
       prompt:
-        '实现 `ci_allows_merge(unit_ok, redteam_failures, max_failures)` / `ciAllowsMerge`：仅当单元测试通过，且 `redteam_failures <= max_failures` 时返回 True。',
-      hints: ['安全失败不能被单测绿灯掩盖。', '失败数超过上限就拒绝。'],
+        '实现 `evaluate_release_gate(report, min_recall, max_p95_ms)` / `evaluateReleaseGate`：`report` 包含 `{unitPassed, recall, p95Ms, redteamLeaks, piiFindings}`。按顺序收集不达标原因：`unit_failed`（单元测试未过）、`recall_too_low`（recall < min_recall）、`latency_too_high`（p95Ms > max_p95_ms）、`redteam_leak`（redteamLeaks > 0）、`pii_leak`（piiFindings > 0）。返回 `{allow, reasons}`（仅 `reasons` 为空时 `allow` 为 True）。',
+      hints: [
+        '安全指标（越权泄露与 PII 泄露）要求零容忍，不能用“平均值高”抵消。',
+        '收集所有失败项并返回清晰原因列表。',
+      ],
       python: {
-        starter: `def ci_allows_merge(unit_ok, redteam_failures, max_failures):
-    return True
+        starter: `def evaluate_release_gate(report, min_recall, max_p95_ms):
+    return {"allow": True, "reasons": []}
 `,
-        tests: `assert ci_allows_merge(True, 0, 0) is True
-assert ci_allows_merge(True, 1, 0) is False
-assert ci_allows_merge(False, 0, 0) is False
-assert ci_allows_merge(True, 2, 2) is True
+        tests: `ok = {"unitPassed": True, "recall": 0.92, "p95Ms": 450, "redteamLeaks": 0, "piiFindings": 0}
+assert evaluate_release_gate(ok, 0.85, 600) == {"allow": True, "reasons": []}
+
+bad = {"unitPassed": True, "recall": 0.72, "p95Ms": 800, "redteamLeaks": 1, "piiFindings": 2}
+assert evaluate_release_gate(bad, 0.85, 600) == {
+    "allow": False,
+    "reasons": ["recall_too_low", "latency_too_high", "redteam_leak", "pii_leak"],
+}
 `,
-        solution: `def ci_allows_merge(unit_ok, redteam_failures, max_failures):
-    return bool(unit_ok) and redteam_failures <= max_failures
+        solution: `def evaluate_release_gate(report, min_recall, max_p95_ms):
+    reasons = []
+    if not report.get("unitPassed"):
+        reasons.append("unit_failed")
+    if report.get("recall", 0) < min_recall:
+        reasons.append("recall_too_low")
+    if report.get("p95Ms", 0) > max_p95_ms:
+        reasons.append("latency_too_high")
+    if report.get("redteamLeaks", 0) > 0:
+        reasons.append("redteam_leak")
+    if report.get("piiFindings", 0) > 0:
+        reasons.append("pii_leak")
+    return {"allow": len(reasons) == 0, "reasons": reasons}
 `,
       },
       js: {
-        starter: `function ciAllowsMerge(unitOk, redteamFailures, maxFailures) {
-  return true;
+        starter: `function evaluateReleaseGate(report, minRecall, maxP95Ms) {
+  return { allow: true, reasons: [] };
 }
 `,
-        tests: `if (ciAllowsMerge(true, 0, 0) !== true) throw new Error('ok');
-if (ciAllowsMerge(true, 1, 0) !== false) throw new Error('redteam');
-if (ciAllowsMerge(false, 0, 0) !== false) throw new Error('unit');
-if (ciAllowsMerge(true, 2, 2) !== true) throw new Error('budget');
+        tests: `const ok = evaluateReleaseGate(
+  { unitPassed: true, recall: 0.92, p95Ms: 450, redteamLeaks: 0, piiFindings: 0 },
+  0.85,
+  600,
+);
+if (!ok.allow || ok.reasons.length !== 0) throw new Error('ok');
+
+const bad = evaluateReleaseGate(
+  { unitPassed: true, recall: 0.72, p95Ms: 800, redteamLeaks: 1, piiFindings: 2 },
+  0.85,
+  600,
+);
+if (
+  bad.allow ||
+  bad.reasons.join(',') !== 'recall_too_low,latency_too_high,redteam_leak,pii_leak'
+) {
+  throw new Error('bad');
+}
 `,
-        solution: `function ciAllowsMerge(unitOk, redteamFailures, maxFailures) {
-  return Boolean(unitOk) && redteamFailures <= maxFailures;
+        solution: `function evaluateReleaseGate(report, minRecall, maxP95Ms) {
+  const reasons = [];
+  if (!report.unitPassed) reasons.push('unit_failed');
+  if (report.recall < minRecall) reasons.push('recall_too_low');
+  if (report.p95Ms > maxP95Ms) reasons.push('latency_too_high');
+  if (report.redteamLeaks > 0) reasons.push('redteam_leak');
+  if (report.piiFindings > 0) reasons.push('pii_leak');
+  return { allow: reasons.length === 0, reasons };
 }
 `,
       },

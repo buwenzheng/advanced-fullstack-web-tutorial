@@ -48,21 +48,36 @@ describe('AppShell and Phase 1 pages', () => {
     });
   });
 
-  it('renders DomainPage with soft prerequisites and placement check skip', async () => {
+  it('renders DomainPage with soft prerequisites and diagnostic placement grading', async () => {
     const user = userEvent.setup();
     renderAt('/domain/dev-foundations');
 
-    expect(screen.getByText('一、工程工具与计算机基石')).toBeInTheDocument();
+    expect(await screen.findByText('一、工程工具与计算机基石')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /阶段摸底跳级/ }));
 
-    const checkboxes = screen.getAllByRole('checkbox');
-    expect(checkboxes.length).toBe(7);
-    await user.click(checkboxes[0]!);
-    await user.click(screen.getByRole('button', { name: '确认跳过并加入复习队列' }));
+    expect(await screen.findByText(/第 1 题/)).toBeInTheDocument();
+
+    // Fail below threshold first: wrong answers must NOT skip lessons
+    await user.click(screen.getByRole('radio', { name: '改为 chmod 755 id_ed25519' }));
+    await user.click(screen.getByRole('radio', { name: 'git clean -fd' }));
+    await user.click(screen.getByRole('radio', { name: /安全，工作区/ }));
+    await user.click(screen.getByRole('button', { name: '提交摸底诊断' }));
 
     await waitFor(() => {
-      expect(screen.getByText(/已将 1 节已掌握课程标记为摸底通过/)).toBeInTheDocument();
-      expect(screen.getByText(/^摸底通过 ·/)).toBeInTheDocument();
+      expect(screen.getAllByText(/需答对至少 2 题才可跳级/).length).toBeGreaterThanOrEqual(1);
+    });
+    expect(screen.queryByText(/^摸底通过 ·/)).not.toBeInTheDocument();
+
+    // Retry with passing answers: covered lessons become placedOut
+    await user.click(screen.getByRole('button', { name: '重新作答' }));
+    await user.click(screen.getByRole('radio', { name: '改为 chmod 600 id_ed25519' }));
+    await user.click(screen.getByRole('radio', { name: 'git reflog' }));
+    await user.click(screen.getByRole('radio', { name: /安全，工作区/ }));
+    await user.click(screen.getByRole('button', { name: '提交摸底诊断' }));
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/已通过摸底诊断（2\/3）/).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText(/^摸底通过 ·/).length).toBe(4);
     });
   });
 });

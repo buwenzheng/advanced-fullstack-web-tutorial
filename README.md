@@ -2,7 +2,7 @@
 
 面向懂一点前端基础（HTML / CSS / JS / `fetch`），但对后端、数据结构与算法、数据库、安全攻防、分布式架构和 AI 工程仍是零基础的学习者。站点是纯静态、离线优先的交互式工程实验室：本地进度写在 IndexedDB，可选再接到个人云同步。
 
-当前线上版本是 **v4.0.2**。Verify 与 Deploy 已通过，GitHub Pages 已发布。
+推送 Git Tag 时自动触发 Verify 校验并通过后部署到 GitHub Pages（最近 tag 为 **v4.0.4**）。
 
 - 在线站点：[https://buwenzheng.github.io/advanced-fullstack-web-tutorial/](https://buwenzheng.github.io/advanced-fullstack-web-tutorial/)
 - 仓库：[buwenzheng/advanced-fullstack-web-tutorial](https://github.com/buwenzheng/advanced-fullstack-web-tutorial)
@@ -114,4 +114,4 @@ tag 推上去之后：
 | [`docs/execution-plan.md`](docs/execution-plan.md) | 分阶段任务与验收命令           |
 | [`AGENTS.md`](AGENTS.md)                           | 仓库协作与校验铁律             |
 
-当前产品里，阶段摸底仍是勾选已掌握课时并标记通过，还不是 3 到 5 道判断题。完整记录见 [`docs/phase5-completion.md`](docs/phase5-completion.md)。
+各阶段入口提供 3 道核心判断/排障摸底诊断题，答对达标后自动将对应基础课时标记通过并纳入隔天复习队列。阶段完成度与留存说明见 [`docs/phase5-completion.md`](docs/phase5-completion.md)。

@@ -4,10 +4,12 @@ import { RouteErrorPage } from './RouteErrorPage';
 import { LazyView } from './components/LazyView';
 import { AppShell } from './shell/AppShell';
 import { HomePage } from './pages/HomePage';
-import { DomainPage } from './pages/DomainPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 /* eslint-disable react-refresh/only-export-components */
+const DomainPage = lazy(() =>
+  import('./pages/DomainPage').then((m) => ({ default: m.DomainPage })),
+);
 const LearnPage = lazy(() => import('./pages/LearnPage').then((m) => ({ default: m.LearnPage })));
 const ReviewPage = lazy(() =>
   import('./pages/ReviewPage').then((m) => ({ default: m.ReviewPage })),
@@ -29,7 +31,14 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'domain/:domainId', element: <DomainPage /> },
+      {
+        path: 'domain/:domainId',
+        element: (
+          <LazyView>
+            <DomainPage />
+          </LazyView>
+        ),
+      },
       {
         path: 'learn/:lessonId',
         element: (

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { CAPSTONE, LESSON_MAP } from '@/course/catalog';
+import { LESSON_MAP } from '@/course/catalog';
+import { CAPSTONE } from '@/course/catalog-extras';
 import { saveAdrRecord } from '@/storage/db';
 import { useLearningSnapshot } from '@/storage/hooks';
 import { useToast } from '../components/toast-context';

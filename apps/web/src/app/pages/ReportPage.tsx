@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { buildCourseReport } from '@fullstack-lab/shared/learning';
-import { CAPSTONE, LESSONS, STAGES } from '@/course/catalog';
+import { LESSONS, STAGES } from '@/course/catalog';
+import { CAPSTONE } from '@/course/catalog-extras';
 import { useLearningSnapshot, useNow } from '@/storage/hooks';
 
 const ObsidianExportModal = lazy(() =>

@@ -18,6 +18,7 @@ export function SimulatorHost({
   const [activeMode, setActiveMode] = useState<'normal' | 'failure'>('normal');
 
   if (LazySim) {
+    // 课室默认从常态预设起步，再由学员主动切换到故障/攻击注入预设
     return (
       <Suspense fallback={<div className="p-4 text-xs text-muted">正在加载交互模拟器...</div>}>
         <LazySim

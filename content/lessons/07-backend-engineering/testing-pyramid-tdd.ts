@@ -60,33 +60,69 @@ const lesson: LessonBody = {
     {
       id: 'code-tdd-owner',
       kind: 'code',
-      title: '动手：先让归属测试失败，再实现',
+      title: '动手：先让越权与状态回归测试失败，再实现',
       prompt:
-        '实现 `can_read_order(session_user, order)` / `canReadOrder`：`order` 为 `{ownerId}`。仅当 session_user 等于 ownerId 时返回 True。测试已经写好，起始实现必须失败。',
-      hints: ['不要无条件返回 True。', '比较的是会话用户和订单所有者。'],
+        '实现 `can_modify_order(session_user, order, action)` / `canModifyOrder(sessionUser, order, action)`：`session_user` 为 `{id, role}`，`order` 为 `{ownerId, status}`。规则：1) 空用户或空 id 一律 False；2) `action == "read"` 允许订单属主或 `role == "support"` 读取；3) `action == "cancel"` 仅允许属主本人且订单处于 `pending` 或 `paid` 状态时取消；4) 其他动作拒绝。',
+      hints: [
+        'read 与 cancel 的权限边界不同，support 不可越权取消他人订单。',
+        '已发货/已取消订单禁止再次 cancel。',
+      ],
       python: {
-        starter: `def can_read_order(session_user, order):
+        starter: `def can_modify_order(session_user, order, action):
     return True
 `,
-        tests: `assert can_read_order("ann", {"ownerId": "ann"}) is True
-assert can_read_order("ann", {"ownerId": "bob"}) is False
-assert can_read_order("", {"ownerId": "ann"}) is False
+        tests: `ann = {"id": "ann", "role": "user"}
+support = {"id": "ops", "role": "support"}
+pending = {"ownerId": "ann", "status": "pending"}
+shipped = {"ownerId": "ann", "status": "shipped"}
+
+assert can_modify_order(ann, pending, "read") is True
+assert can_modify_order(ann, pending, "cancel") is True
+assert can_modify_order(ann, shipped, "cancel") is False
+assert can_modify_order(support, pending, "read") is True
+assert can_modify_order(support, pending, "cancel") is False
+assert can_modify_order({"id": "", "role": "support"}, pending, "read") is False
+assert can_modify_order(ann, pending, "delete") is False
 `,
-        solution: `def can_read_order(session_user, order):
-    return bool(session_user) and session_user == order.get("ownerId")
+        solution: `def can_modify_order(session_user, order, action):
+    if not session_user or not session_user.get("id"):
+        return False
+    is_owner = session_user.get("id") == order.get("ownerId")
+    if action == "read":
+        return is_owner or session_user.get("role") == "support"
+    if action == "cancel":
+        return is_owner and order.get("status") in ("pending", "paid")
+    return False
 `,
       },
       js: {
-        starter: `function canReadOrder(sessionUser, order) {
+        starter: `function canModifyOrder(sessionUser, order, action) {
   return true;
 }
 `,
-        tests: `if (canReadOrder('ann', { ownerId: 'ann' }) !== true) throw new Error('own');
-if (canReadOrder('ann', { ownerId: 'bob' }) !== false) throw new Error('idor');
-if (canReadOrder('', { ownerId: 'ann' }) !== false) throw new Error('empty');
+        tests: `const ann = { id: 'ann', role: 'user' };
+const support = { id: 'ops', role: 'support' };
+const pending = { ownerId: 'ann', status: 'pending' };
+const shipped = { ownerId: 'ann', status: 'shipped' };
+
+if (canModifyOrder(ann, pending, 'read') !== true) throw new Error('owner read');
+if (canModifyOrder(ann, pending, 'cancel') !== true) throw new Error('owner cancel');
+if (canModifyOrder(ann, shipped, 'cancel') !== false) throw new Error('shipped cancel');
+if (canModifyOrder(support, pending, 'read') !== true) throw new Error('support read');
+if (canModifyOrder(support, pending, 'cancel') !== false) throw new Error('support cancel');
+if (canModifyOrder({ id: '', role: 'support' }, pending, 'read') !== false) throw new Error('empty');
+if (canModifyOrder(ann, pending, 'delete') !== false) throw new Error('unknown action');
 `,
-        solution: `function canReadOrder(sessionUser, order) {
-  return Boolean(sessionUser) && sessionUser === order.ownerId;
+        solution: `function canModifyOrder(sessionUser, order, action) {
+  if (!sessionUser || !sessionUser.id) return false;
+  const isOwner = sessionUser.id === order.ownerId;
+  if (action === 'read') {
+    return isOwner || sessionUser.role === 'support';
+  }
+  if (action === 'cancel') {
+    return isOwner && (order.status === 'pending' || order.status === 'paid');
+  }
+  return false;
 }
 `,
       },

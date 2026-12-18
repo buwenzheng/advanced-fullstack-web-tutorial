@@ -1,4 +1,5 @@
 import { CAPSTONE, CONCEPTS, LESSONS, STAGES } from '../content/blueprint';
+import { STAGE_PLACEMENTS } from '../content/placements';
 import { SOURCES } from '../content/sources';
 import {
   CapstoneProjectSchema,
@@ -6,6 +7,7 @@ import {
   LessonSummarySchema,
   SourceSchema,
   STAGE_IDS,
+  StagePlacementSchema,
   StageSchema,
 } from '@fullstack-lab/shared';
 
@@ -112,8 +114,46 @@ function main(): void {
     }
   }
 
+  const lessonStageMap = new Map(LESSONS.map((l) => [l.id, l.stage]));
+  if (STAGE_PLACEMENTS.length !== STAGES.length) {
+    throw new Error(
+      `阶段摸底配置数量不匹配: 预期 ${STAGES.length}，实际 ${STAGE_PLACEMENTS.length}`,
+    );
+  }
+  assertUnique(
+    STAGE_PLACEMENTS.map((p) => p.stage),
+    'placement.stage',
+  );
+  const allQuestionIds: string[] = [];
+  for (const placement of STAGE_PLACEMENTS) {
+    const parsed = StagePlacementSchema.parse(placement);
+    if (parsed.passThreshold > parsed.questions.length) {
+      throw new Error(`阶段 ${parsed.stage} 的 passThreshold 大于题目数`);
+    }
+    for (const q of parsed.questions) {
+      allQuestionIds.push(q.id);
+      assertUnique(
+        q.options.map((o) => o.id),
+        `placement.${q.id}.option.id`,
+      );
+      if (!q.options.some((o) => o.id === q.answer)) {
+        throw new Error(`摸底题 ${q.id} 的 answer(${q.answer}) 不在选项中`);
+      }
+      for (const lid of q.coversLessons) {
+        const lStage = lessonStageMap.get(lid);
+        if (!lStage) {
+          throw new Error(`摸底题 ${q.id} 引用了不存在的课程: ${lid}`);
+        }
+        if (lStage !== parsed.stage) {
+          throw new Error(`摸底题 ${q.id} 覆盖了跨阶段课程 ${lid} (${lStage})`);
+        }
+      }
+    }
+  }
+  assertUnique(allQuestionIds, 'placement.question.id');
+
   console.log(
-    `Blueprint 校验通过：${STAGES.length} 个阶段，${LESSONS.length} 节课时，${CONCEPTS.length} 个无环概念，${SOURCES.length} 条参考源，${CAPSTONE.milestones.length} 个毕业里程碑。`,
+    `Blueprint 校验通过：${STAGES.length} 个阶段，${LESSONS.length} 节课时，${CONCEPTS.length} 个无环概念，${SOURCES.length} 条参考源，${CAPSTONE.milestones.length} 个毕业里程碑，${allQuestionIds.length} 道摸底诊断题。`,
   );
 }
 
